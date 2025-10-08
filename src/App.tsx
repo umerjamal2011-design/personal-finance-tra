@@ -30,7 +30,9 @@ import {
   Wallet,
   Buildings,
   User,
-  ArrowsLeftRight
+  ArrowsLeftRight,
+  Trash,
+  FileX
 } from '@phosphor-icons/react'
 
 // Enhanced personal finance interfaces with support for person accounts and debt tracking
@@ -123,9 +125,9 @@ function App() {
     ).sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
   }
 
-  // Predefined categories for better organization
+  // Predefined categories for better organization (enhanced with Bad Debt category)
   const incomeCategories = ['Salary', 'Bonus', 'Freelance', 'Investment', 'Gift', 'Other Income']
-  const expenseCategories = ['Food', 'Transport', 'Utilities', 'Rent', 'Entertainment', 'Shopping', 'Healthcare', 'Other Expense']
+  const expenseCategories = ['Food', 'Transport', 'Utilities', 'Rent', 'Entertainment', 'Shopping', 'Healthcare', 'Bad Debt', 'Other Expense']
   const debtCategories = ['Personal Loan', 'Meal Split', 'Shared Expense', 'Other IOU']
 
   // Add new account
@@ -323,6 +325,75 @@ function App() {
       ? `${debtDirection === 'THEY_BORROWED' ? 'Debt logged' : 'IOU recorded'}` 
       : transactionType.toLowerCase()
     toast.success(`${actionText} of $${amount.toFixed(2)} recorded successfully`)
+  }
+
+  // Write-off debt functionality for PERSON accounts
+  const writeOffDebt = (accountId: string) => {
+    const personAccount = (accounts || []).find(acc => acc.id === accountId)
+    if (!personAccount || personAccount.type !== 'PERSON' || personAccount.balance <= 0) {
+      toast.error('Invalid account for debt write-off')
+      return
+    }
+
+    const debtAmount = personAccount.balance
+
+    if (window.confirm(`Are you sure you want to write off this debt of $${debtAmount.toLocaleString()}? This will record it as an expense and cannot be undone.`)) {
+      // Create expense transaction for the write-off
+      const writeOffTransaction: Transaction = {
+        id: Date.now().toString(),
+        description: `Bad Debt Write-Off for ${personAccount.name}`,
+        amount: debtAmount,
+        type: 'EXPENSE',
+        category: 'Bad Debt',
+        timestamp: new Date().toISOString(),
+        primaryAccountId: accountId
+      }
+
+      // Add the write-off transaction
+      setTransactions(currentTransactions => [...(currentTransactions || []), writeOffTransaction])
+
+      // Set the person account balance to zero
+      setAccounts(currentAccounts =>
+        (currentAccounts || []).map(acc =>
+          acc.id === accountId
+            ? { ...acc, balance: 0 }
+            : acc
+        )
+      )
+
+      toast.success(`Debt of $${debtAmount.toLocaleString()} written off as an expense`)
+    }
+  }
+
+  // Delete account functionality with safety checks
+  const deleteAccount = (accountId: string) => {
+    const accountToDelete = (accounts || []).find(acc => acc.id === accountId)
+    if (!accountToDelete) {
+      toast.error('Account not found')
+      return
+    }
+
+    if (window.confirm('Are you sure you want to permanently delete this account?')) {
+      // Safety Check 1: Balance must be zero
+      if (accountToDelete.balance !== 0) {
+        toast.error('Cannot delete an account with a non-zero balance. Please clear the balance first.')
+        return
+      }
+
+      // Safety Check 2: No transaction history
+      const accountTransactions = getAccountTransactions(accountId)
+      if (accountTransactions.length > 0) {
+        toast.error('Cannot delete an account with a transaction history. Please create a new account instead.')
+        return
+      }
+
+      // Both safety checks passed - proceed with deletion
+      setAccounts(currentAccounts => 
+        (currentAccounts || []).filter(acc => acc.id !== accountId)
+      )
+
+      toast.success('Account deleted successfully')
+    }
   }
 
   // Filter accounts by search term
@@ -660,17 +731,43 @@ function App() {
                                   }
                                 </p>
                               </div>
-                              <Button
-                                size="sm"
-                                onClick={() => {
-                                  setPrimaryAccountId(account.id)
-                                  setIsTransactionModalOpen(true)
-                                }}
-                                className={`flex items-center gap-1 ${styles.button} text-white`}
-                              >
-                                <Plus size={14} />
-                                {account.type === 'PERSON' ? 'IOU' : 'Transaction'}
-                              </Button>
+                              <div className="flex items-center gap-2">
+                                {/* Write-off button for PERSON accounts with positive balance */}
+                                {account.type === 'PERSON' && account.balance > 0 && (
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => writeOffDebt(account.id)}
+                                    className="flex items-center gap-1 border-orange-200 text-orange-700 hover:bg-orange-50 hover:border-orange-300"
+                                  >
+                                    <FileX size={14} />
+                                    Write-Off
+                                  </Button>
+                                )}
+                                
+                                {/* Transaction button */}
+                                <Button
+                                  size="sm"
+                                  onClick={() => {
+                                    setPrimaryAccountId(account.id)
+                                    setIsTransactionModalOpen(true)
+                                  }}
+                                  className={`flex items-center gap-1 ${styles.button} text-white`}
+                                >
+                                  <Plus size={14} />
+                                  {account.type === 'PERSON' ? 'IOU' : 'Transaction'}
+                                </Button>
+                                
+                                {/* Delete button */}
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => deleteAccount(account.id)}
+                                  className="flex items-center gap-1 border-red-200 text-red-700 hover:bg-red-50 hover:border-red-300"
+                                >
+                                  <Trash size={14} />
+                                </Button>
+                              </div>
                             </div>
                           </div>
                         ))}
