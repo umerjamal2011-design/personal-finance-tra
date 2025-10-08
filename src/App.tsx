@@ -34,7 +34,8 @@ import {
   Trash,
   FileX,
   FunnelSimple,
-  X
+  X,
+  ArrowsHorizontal
 } from '@phosphor-icons/react'
 
 // Enhanced personal finance interfaces with support for person accounts and debt tracking
@@ -73,6 +74,8 @@ function App() {
 
   // Transaction history filters
   const [filterAccount, setFilterAccount] = useState<string>('all')
+  const [filterAccountSecondary, setFilterAccountSecondary] = useState<string>('all')
+  const [filterMode, setFilterMode] = useState<'single' | 'between'>('single')
   const [filterType, setFilterType] = useState<string>('all')
   const [filterDateFrom, setFilterDateFrom] = useState('')
   const [filterDateTo, setFilterDateTo] = useState('')
@@ -440,14 +443,29 @@ function App() {
     account.category.toLowerCase().includes(searchTerm.toLowerCase())
   )
 
-  // Filter transactions based on all filter criteria
+  // Filter transactions based on all filter criteria with enhanced account filtering
   const filteredTransactions = (transactions || []).filter(transaction => {
-    // Account filter
-    if (filterAccount !== 'all') {
+    // Enhanced Account filter with single/between modes
+    if (filterMode === 'single' && filterAccount !== 'all') {
       const isInvolvedInTransaction = 
         transaction.primaryAccountId === filterAccount || 
         transaction.secondaryAccountId === filterAccount
       if (!isInvolvedInTransaction) return false
+    } else if (filterMode === 'between') {
+      // Between two specific accounts - both must be specified and involved
+      if (filterAccount === 'all' || filterAccountSecondary === 'all') {
+        // If in between mode but accounts not selected, show nothing
+        return false
+      }
+      
+      // Check if transaction involves both selected accounts
+      const accountIds = [transaction.primaryAccountId, transaction.secondaryAccountId].filter(Boolean)
+      const hasFirstAccount = accountIds.includes(filterAccount)
+      const hasSecondAccount = accountIds.includes(filterAccountSecondary)
+      
+      if (!hasFirstAccount || !hasSecondAccount) {
+        return false
+      }
     }
 
     // Type filter
@@ -481,6 +499,8 @@ function App() {
   // Clear all filters function
   const clearAllFilters = () => {
     setFilterAccount('all')
+    setFilterAccountSecondary('all')
+    setFilterMode('single')
     setFilterType('all')
     setFilterDateFrom('')
     setFilterDateTo('')
@@ -489,7 +509,8 @@ function App() {
   }
 
   // Check if any filters are active
-  const hasActiveFilters = filterAccount !== 'all' || filterType !== 'all' || 
+  const hasActiveFilters = filterAccount !== 'all' || filterAccountSecondary !== 'all' || 
+    filterMode !== 'single' || filterType !== 'all' || 
     filterDateFrom || filterDateTo || filterAmountMin || filterAmountMax
 
   // Get account icon based on category and type
@@ -890,23 +911,89 @@ function App() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {/* Account Filter */}
+                  {/* Filter Mode Selection */}
                   <div>
-                    <Label className="text-sm font-medium text-slate-700">Account</Label>
-                    <Select value={filterAccount} onValueChange={setFilterAccount}>
+                    <Label className="text-sm font-medium text-slate-700">Filter Mode</Label>
+                    <Select value={filterMode} onValueChange={(value: 'single' | 'between') => {
+                      setFilterMode(value)
+                      // Reset account filters when switching modes
+                      setFilterAccount('all')
+                      setFilterAccountSecondary('all')
+                    }}>
                       <SelectTrigger className="bg-white border-slate-200 mt-1">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="bg-white">
-                        <SelectItem value="all">All Accounts</SelectItem>
-                        {(accounts || []).map(account => (
-                          <SelectItem key={account.id} value={account.id}>
-                            {account.name}
-                          </SelectItem>
-                        ))}
+                        <SelectItem value="single">Single Account</SelectItem>
+                        <SelectItem value="between">Between Two Accounts</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
+
+                  {/* Account Filter(s) based on mode */}
+                  {filterMode === 'single' ? (
+                    <div>
+                      <Label className="text-sm font-medium text-slate-700">Account</Label>
+                      <Select value={filterAccount} onValueChange={setFilterAccount}>
+                        <SelectTrigger className="bg-white border-slate-200 mt-1">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-white">
+                          <SelectItem value="all">All Accounts</SelectItem>
+                          {(accounts || []).map(account => (
+                            <SelectItem key={account.id} value={account.id}>
+                              {account.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  ) : (
+                    <>
+                      <div>
+                        <Label className="text-sm font-medium text-slate-700">First Account</Label>
+                        <Select value={filterAccount} onValueChange={setFilterAccount}>
+                          <SelectTrigger className="bg-white border-slate-200 mt-1">
+                            <SelectValue placeholder="Select first account" />
+                          </SelectTrigger>
+                          <SelectContent className="bg-white">
+                            <SelectItem value="all">Select account...</SelectItem>
+                            {(accounts || []).map(account => (
+                              <SelectItem key={account.id} value={account.id}>
+                                {account.name} ({account.type})
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      
+                      <div>
+                        <Label className="text-sm font-medium text-slate-700">Second Account</Label>
+                        <Select value={filterAccountSecondary} onValueChange={setFilterAccountSecondary}>
+                          <SelectTrigger className="bg-white border-slate-200 mt-1">
+                            <SelectValue placeholder="Select second account" />
+                          </SelectTrigger>
+                          <SelectContent className="bg-white">
+                            <SelectItem value="all">Select account...</SelectItem>
+                            {(accounts || []).filter(acc => acc.id !== filterAccount).map(account => (
+                              <SelectItem key={account.id} value={account.id}>
+                                {account.name} ({account.type})
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      
+                      {filterAccount !== 'all' && filterAccountSecondary !== 'all' && (
+                        <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
+                          <p className="text-sm text-blue-700">
+                            <strong>Showing transactions between:</strong><br />
+                            {getAccountName(filterAccount)} ↔ {getAccountName(filterAccountSecondary)}
+                          </p>
+                        </div>
+                      )}
+                    </>
+                  )}
 
                   {/* Transaction Type Filter */}
                   <div>
@@ -976,9 +1063,19 @@ function App() {
                     <div className="pt-4 border-t border-slate-200">
                       <p className="text-sm text-slate-600 mb-2">Active Filters:</p>
                       <div className="space-y-1">
+                        {filterMode === 'between' && (
+                          <Badge variant="secondary" className="text-xs">
+                            Mode: Between Accounts
+                          </Badge>
+                        )}
                         {filterAccount !== 'all' && (
                           <Badge variant="secondary" className="text-xs">
-                            Account: {getAccountName(filterAccount)}
+                            {filterMode === 'single' ? 'Account' : 'First'}: {getAccountName(filterAccount)}
+                          </Badge>
+                        )}
+                        {filterAccountSecondary !== 'all' && filterMode === 'between' && (
+                          <Badge variant="secondary" className="text-xs">
+                            Second: {getAccountName(filterAccountSecondary)}
                           </Badge>
                         )}
                         {filterType !== 'all' && (
@@ -1009,6 +1106,11 @@ function App() {
                     <h2 className="text-2xl font-bold text-slate-900">Transaction History</h2>
                     <p className="text-sm text-slate-600 mt-1">
                       Showing {filteredTransactions.length} of {(transactions || []).length} transactions
+                      {filterMode === 'between' && filterAccount !== 'all' && filterAccountSecondary !== 'all' && (
+                        <span className="block mt-1 text-blue-600 font-medium">
+                          Transactions between {getAccountName(filterAccount)} and {getAccountName(filterAccountSecondary)}
+                        </span>
+                      )}
                     </p>
                   </div>
                 </div>
@@ -1062,9 +1164,24 @@ function App() {
                                         </Badge>
                                       </div>
                                       <p className="text-sm text-slate-600">
-                                        Account: {getAccountName(transaction.primaryAccountId)}
-                                        {transaction.secondaryAccountId && (
-                                          <span> → {getAccountName(transaction.secondaryAccountId)}</span>
+                                        {transaction.type === 'TRANSFER' ? (
+                                          <>
+                                            {getAccountName(transaction.primaryAccountId)} → {getAccountName(transaction.secondaryAccountId || '')}
+                                          </>
+                                        ) : transaction.type === 'DEBT' ? (
+                                          <>
+                                            {transaction.debtDirection === 'THEY_BORROWED' ? 
+                                              `${getAccountName(transaction.primaryAccountId)} borrowed from you` :
+                                              `You borrowed from ${getAccountName(transaction.primaryAccountId)}`
+                                            }
+                                          </>
+                                        ) : (
+                                          <>
+                                            Account: {getAccountName(transaction.primaryAccountId)}
+                                            {transaction.secondaryAccountId && (
+                                              <span> → {getAccountName(transaction.secondaryAccountId)}</span>
+                                            )}
+                                          </>
                                         )}
                                       </p>
                                       {transaction.category && (
