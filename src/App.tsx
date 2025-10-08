@@ -11,6 +11,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { toast } from 'sonner'
+import HelpTooltip from '@/components/HelpTooltip'
 import { 
   Plus, 
   CreditCard, 
@@ -28,14 +29,15 @@ import {
   PiggyBank,
   Wallet,
   Buildings,
-  User
+  User,
+  ArrowsLeftRight
 } from '@phosphor-icons/react'
 
-// Simple personal finance interfaces
+// Enhanced personal finance interfaces with support for person accounts and debt tracking
 interface Account {
   id: string
   name: string
-  type: 'ASSET' | 'LIABILITY'
+  type: 'ASSET' | 'LIABILITY' | 'PERSON' // Added PERSON type for tracking IOUs
   category: 'CASH' | 'BANK' | 'INVESTMENT' | 'CREDIT_CARD' | 'LOAN' | 'OTHER'
   balance: number
   description?: string
@@ -46,11 +48,12 @@ interface Transaction {
   id: string
   description: string
   amount: number
-  type: 'INCOME' | 'EXPENSE' | 'TRANSFER'
+  type: 'INCOME' | 'EXPENSE' | 'TRANSFER' | 'DEBT' // Added DEBT type for IOUs
   category: string // e.g., "Salary", "Groceries", "Utilities"
   timestamp: string
   primaryAccountId: string // The main account affected
   secondaryAccountId?: string // Used only for transfers (the destination account)
+  debtDirection?: 'THEY_BORROWED' | 'I_BORROWED' // Used only for DEBT transactions
 }
 
 function App() {
@@ -66,18 +69,19 @@ function App() {
 
   // Form state for new account
   const [newAccountName, setNewAccountName] = useState('')
-  const [newAccountType, setNewAccountType] = useState<'ASSET' | 'LIABILITY'>('ASSET')
+  const [newAccountType, setNewAccountType] = useState<'ASSET' | 'LIABILITY' | 'PERSON'>('ASSET')
   const [newAccountCategory, setNewAccountCategory] = useState<'CASH' | 'BANK' | 'INVESTMENT' | 'CREDIT_CARD' | 'LOAN' | 'OTHER'>('CASH')
   const [newAccountBalance, setNewAccountBalance] = useState('')
   const [newAccountDescription, setNewAccountDescription] = useState('')
 
   // Form state for new transaction
   const [transactionAmount, setTransactionAmount] = useState('')
-  const [transactionType, setTransactionType] = useState<'INCOME' | 'EXPENSE' | 'TRANSFER'>('INCOME')
+  const [transactionType, setTransactionType] = useState<'INCOME' | 'EXPENSE' | 'TRANSFER' | 'DEBT'>('INCOME')
   const [transactionDescription, setTransactionDescription] = useState('')
   const [transactionCategory, setTransactionCategory] = useState('')
   const [primaryAccountId, setPrimaryAccountId] = useState('')
   const [secondaryAccountId, setSecondaryAccountId] = useState('')
+  const [debtDirection, setDebtDirection] = useState<'THEY_BORROWED' | 'I_BORROWED'>('THEY_BORROWED')
 
   // Loading state
   const [isLoading, setIsLoading] = useState(true)
@@ -88,12 +92,19 @@ function App() {
     return () => clearTimeout(timer)
   }, [])
 
-  // Calculate financial summaries
+  // Calculate financial summaries with enhanced logic for PERSON accounts
   const assetAccounts = (accounts || []).filter(acc => acc.type === 'ASSET')
   const liabilityAccounts = (accounts || []).filter(acc => acc.type === 'LIABILITY')
+  const personAccounts = (accounts || []).filter(acc => acc.type === 'PERSON')
 
-  const totalAssets = assetAccounts.reduce((sum, acc) => sum + acc.balance, 0)
-  const totalLiabilities = liabilityAccounts.reduce((sum, acc) => sum + acc.balance, 0)
+  // Calculate total assets including positive person account balances (money owed to you)
+  const totalAssets = assetAccounts.reduce((sum, acc) => sum + acc.balance, 0) +
+    personAccounts.filter(acc => acc.balance > 0).reduce((sum, acc) => sum + acc.balance, 0)
+  
+  // Calculate total liabilities including negative person account balances (money you owe)
+  const totalLiabilities = liabilityAccounts.reduce((sum, acc) => sum + acc.balance, 0) +
+    personAccounts.filter(acc => acc.balance < 0).reduce((sum, acc) => sum + Math.abs(acc.balance), 0)
+  
   const netWorth = totalAssets - totalLiabilities
 
   // Calculate income and expenses from transactions
@@ -111,6 +122,11 @@ function App() {
       t.primaryAccountId === accountId || t.secondaryAccountId === accountId
     ).sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
   }
+
+  // Predefined categories for better organization
+  const incomeCategories = ['Salary', 'Bonus', 'Freelance', 'Investment', 'Gift', 'Other Income']
+  const expenseCategories = ['Food', 'Transport', 'Utilities', 'Rent', 'Entertainment', 'Shopping', 'Healthcare', 'Other Expense']
+  const debtCategories = ['Personal Loan', 'Meal Split', 'Shared Expense', 'Other IOU']
 
   // Add new account
   const addAccount = () => {
@@ -133,7 +149,7 @@ function App() {
 
     setAccounts(currentAccounts => [...(currentAccounts || []), newAccount])
     
-    // Reset form
+    // Reset form with proper typing
     setNewAccountName('')
     setNewAccountType('ASSET')
     setNewAccountCategory('CASH')
@@ -144,7 +160,7 @@ function App() {
     toast.success('Account created successfully')
   }
 
-  // Add transaction with new personal finance logic
+  // Add transaction with enhanced logic for all transaction types
   const addTransaction = () => {
     if (!transactionAmount || !transactionDescription.trim()) {
       toast.error('Please fill in amount and description')
@@ -166,10 +182,11 @@ function App() {
       category: transactionCategory.trim() || 'General',
       timestamp: new Date().toISOString(),
       primaryAccountId,
-      secondaryAccountId: transactionType === 'TRANSFER' ? secondaryAccountId : undefined
+      secondaryAccountId: transactionType === 'TRANSFER' ? secondaryAccountId : undefined,
+      debtDirection: transactionType === 'DEBT' ? debtDirection : undefined
     }
 
-    // Handle different transaction types
+    // Handle different transaction types with improved logic
     switch (transactionType) {
       case 'INCOME': {
         if (!primaryAccountId) {
@@ -183,7 +200,7 @@ function App() {
           return
         }
 
-        // Increase account balance for income
+        // Income increases asset account balances
         setAccounts(currentAccounts => 
           (currentAccounts || []).map(acc => 
             acc.id === primaryAccountId 
@@ -245,16 +262,45 @@ function App() {
           return
         }
 
-        // Transfer: decrease from account, increase to account
+        // Transfer: decrease from account, handle to account based on type
         setAccounts(currentAccounts => 
           (currentAccounts || []).map(acc => {
             if (acc.id === primaryAccountId) {
               return { ...acc, balance: acc.balance - amount }
             } else if (acc.id === secondaryAccountId) {
-              return { ...acc, balance: acc.balance + amount }
+              // Critical bug fix: Handle liability accounts correctly in transfers
+              if (acc.type === 'LIABILITY') {
+                return { ...acc, balance: acc.balance - amount } // Paying down debt
+              } else {
+                return { ...acc, balance: acc.balance + amount } // Moving to asset
+              }
             }
             return acc
           })
+        )
+        break
+      }
+
+      case 'DEBT': {
+        if (!primaryAccountId) {
+          toast.error('Please select a person account')
+          return
+        }
+
+        const account = (accounts || []).find(acc => acc.id === primaryAccountId)
+        if (!account || account.type !== 'PERSON') {
+          toast.error('Please select a valid person account for debt tracking')
+          return
+        }
+
+        // Handle debt direction: positive balance = they owe you, negative = you owe them
+        const balanceChange = debtDirection === 'THEY_BORROWED' ? amount : -amount
+        setAccounts(currentAccounts =>
+          (currentAccounts || []).map(acc =>
+            acc.id === primaryAccountId
+              ? { ...acc, balance: acc.balance + balanceChange }
+              : acc
+          )
         )
         break
       }
@@ -270,9 +316,13 @@ function App() {
     setTransactionCategory('')
     setPrimaryAccountId('')
     setSecondaryAccountId('')
+    setDebtDirection('THEY_BORROWED')
     setIsTransactionModalOpen(false)
 
-    toast.success(`${transactionType.toLowerCase()} of $${amount.toFixed(2)} recorded successfully`)
+    const actionText = transactionType === 'DEBT' 
+      ? `${debtDirection === 'THEY_BORROWED' ? 'Debt logged' : 'IOU recorded'}` 
+      : transactionType.toLowerCase()
+    toast.success(`${actionText} of $${amount.toFixed(2)} recorded successfully`)
   }
 
   // Filter accounts by search term
@@ -282,8 +332,10 @@ function App() {
     account.category.toLowerCase().includes(searchTerm.toLowerCase())
   )
 
-  // Get account icon based on category
-  const getAccountIcon = (category: string) => {
+  // Get account icon based on category and type
+  const getAccountIcon = (category: string, type?: string) => {
+    if (type === 'PERSON') return <User className="h-5 w-5" />
+    
     switch (category) {
       case 'CASH': return <Wallet className="h-5 w-5" />
       case 'BANK': return <Bank className="h-5 w-5" />
@@ -316,12 +368,15 @@ function App() {
           <p className="text-lg text-slate-600">Simple and intuitive personal finance management</p>
         </div>
 
-        {/* Net Worth Card */}
+        {/* Net Worth Card with Help Tooltip */}
         <Card className="mb-8 bg-gradient-to-r from-blue-600 to-purple-700 text-white border-0 shadow-xl">
           <CardContent className="p-8">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-blue-100 text-sm font-medium mb-1">Total Net Worth</p>
+                <div className="flex items-center gap-2 mb-1">
+                  <p className="text-blue-100 text-sm font-medium">Total Net Worth</p>
+                  <HelpTooltip content="Your Net Worth is the value of everything you own (Assets) minus everything you owe (Liabilities). It's a snapshot of your overall financial health." />
+                </div>
                 <p className="text-4xl font-bold">${netWorth.toLocaleString()}</p>
                 <p className="text-blue-100 text-sm mt-2">
                   {netWorth >= 0 ? 'Positive Financial Position' : 'Requires Attention'}
@@ -361,13 +416,16 @@ function App() {
 
           {/* Overview Tab */}
           <TabsContent value="overview" className="space-y-6">
-            {/* Financial Summary Cards */}
+            {/* Financial Summary Cards with Help Tooltips */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               <Card className="bg-white shadow-lg border-0 hover:shadow-xl transition-shadow">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-slate-600">Total Assets</p>
+                      <div className="flex items-center gap-2 mb-1">
+                        <p className="text-sm font-medium text-slate-600">Total Assets</p>
+                        <HelpTooltip content="Assets are resources with economic value that you own, such as cash, bank accounts, investments, or money others owe you." />
+                      </div>
                       <p className="text-2xl font-bold text-emerald-600">${totalAssets.toLocaleString()}</p>
                     </div>
                     <TrendUp className="h-8 w-8 text-emerald-600" />
@@ -379,7 +437,10 @@ function App() {
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-slate-600">Total Liabilities</p>
+                      <div className="flex items-center gap-2 mb-1">
+                        <p className="text-sm font-medium text-slate-600">Total Liabilities</p>
+                        <HelpTooltip content="Liabilities are debts or financial obligations you owe to others, such as credit card debt, loans, or money you borrowed." />
+                      </div>
                       <p className="text-2xl font-bold text-red-600">${totalLiabilities.toLocaleString()}</p>
                     </div>
                     <TrendDown className="h-8 w-8 text-red-600" />
@@ -391,7 +452,10 @@ function App() {
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-slate-600">Total Income</p>
+                      <div className="flex items-center gap-2 mb-1">
+                        <p className="text-sm font-medium text-slate-600">Total Income</p>
+                        <HelpTooltip content="This shows your total income over time based on the income transactions you've recorded in the app." />
+                      </div>
                       <p className="text-2xl font-bold text-emerald-600">${totalIncome.toLocaleString()}</p>
                     </div>
                     <ArrowUpRight className="h-8 w-8 text-emerald-600" />
@@ -403,7 +467,10 @@ function App() {
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-slate-600">Total Expenses</p>
+                      <div className="flex items-center gap-2 mb-1">
+                        <p className="text-sm font-medium text-slate-600">Total Expenses</p>
+                        <HelpTooltip content="This shows your total spending over time based on the expense transactions you've recorded in the app." />
+                      </div>
                       <p className="text-2xl font-bold text-red-600">${totalExpenses.toLocaleString()}</p>
                     </div>
                     <ArrowDownRight className="h-8 w-8 text-red-600" />
@@ -442,13 +509,16 @@ function App() {
                               <div className="flex items-center gap-3">
                                 <div className={`p-2 rounded-full ${
                                   transaction.type === 'INCOME' ? 'bg-emerald-100' : 
-                                  transaction.type === 'EXPENSE' ? 'bg-red-100' : 'bg-blue-100'
+                                  transaction.type === 'EXPENSE' ? 'bg-red-100' : 
+                                  transaction.type === 'DEBT' ? 'bg-purple-100' : 'bg-blue-100'
                                 }`}>
                                   {transaction.type === 'INCOME' ? 
                                     <ArrowUpRight className="h-4 w-4 text-emerald-600" /> :
                                     transaction.type === 'EXPENSE' ?
                                     <ArrowDownRight className="h-4 w-4 text-red-600" /> :
-                                    <ArrowUpRight className="h-4 w-4 text-blue-600" />
+                                    transaction.type === 'DEBT' ?
+                                    <User className="h-4 w-4 text-purple-600" /> :
+                                    <ArrowsLeftRight className="h-4 w-4 text-blue-600" />
                                   }
                                 </div>
                                 <div>
@@ -459,10 +529,13 @@ function App() {
                               <div className="text-right">
                                 <p className={`font-semibold ${
                                   transaction.type === 'INCOME' ? 'text-emerald-600' : 
-                                  transaction.type === 'EXPENSE' ? 'text-red-600' : 'text-blue-600'
+                                  transaction.type === 'EXPENSE' ? 'text-red-600' : 
+                                  transaction.type === 'DEBT' ? 'text-purple-600' : 'text-blue-600'
                                 }`}>
                                   {transaction.type === 'INCOME' ? '+' : 
-                                   transaction.type === 'EXPENSE' ? '-' : ''}${transaction.amount.toLocaleString()}
+                                   transaction.type === 'EXPENSE' ? '-' : 
+                                   transaction.type === 'DEBT' ? 
+                                     (transaction.debtDirection === 'THEY_BORROWED' ? '+' : '-') : ''}${transaction.amount.toLocaleString()}
                                 </p>
                                 <p className="text-xs text-slate-500">
                                   {new Date(transaction.timestamp).toLocaleDateString()}
@@ -502,8 +575,8 @@ function App() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {['ASSET', 'LIABILITY'].map((type) => {
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {['ASSET', 'LIABILITY', 'PERSON'].map((type) => {
                 const typeAccounts = filteredAccounts.filter(acc => acc.type === type)
                 const typeTotal = typeAccounts.reduce((sum, acc) => sum + acc.balance, 0)
                 
@@ -520,6 +593,12 @@ function App() {
                       title: 'text-red-700',
                       icon: 'bg-red-100',
                       button: 'bg-red-600 hover:bg-red-700'
+                    }
+                    case 'PERSON': return {
+                      header: 'bg-blue-50 border-b border-blue-100',
+                      title: 'text-blue-700',
+                      icon: 'bg-blue-100',
+                      button: 'bg-blue-600 hover:bg-blue-700'
                     }
                     default: return {
                       header: 'bg-slate-50 border-b border-slate-100',
@@ -539,9 +618,15 @@ function App() {
                         <div className="flex items-center gap-2">
                           {type === 'ASSET' && <TrendUp size={20} />}
                           {type === 'LIABILITY' && <TrendDown size={20} />}
+                          {type === 'PERSON' && <User size={20} />}
                           {type} ACCOUNTS
                         </div>
-                        <span className="text-lg font-bold">${typeTotal.toLocaleString()}</span>
+                        <span className="text-lg font-bold">
+                          ${type === 'PERSON' && typeTotal < 0 ? 
+                            `(${Math.abs(typeTotal).toLocaleString()})` : 
+                            typeTotal.toLocaleString()
+                          }
+                        </span>
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="p-0">
@@ -550,18 +635,30 @@ function App() {
                           <div key={account.id} className="flex items-center justify-between p-4 border-b last:border-b-0 hover:bg-slate-50 transition-colors">
                             <div className="flex items-center gap-3">
                               <div className={`p-2 rounded-lg ${styles.icon}`}>
-                                {getAccountIcon(account.category)}
+                                {getAccountIcon(account.category, account.type)}
                               </div>
                               <div>
                                 <p className="font-semibold text-slate-900">{account.name}</p>
                                 <p className="text-sm text-slate-600">
-                                  {account.category} • {getAccountTransactions(account.id).length} transactions
+                                  {account.type === 'PERSON' ? 
+                                    (account.balance > 0 ? 'Owes you' : account.balance < 0 ? 'You owe' : 'Even') :
+                                    account.category
+                                  } • {getAccountTransactions(account.id).length} transactions
                                 </p>
                               </div>
                             </div>
                             <div className="flex items-center gap-4">
                               <div className="text-right">
-                                <p className="text-lg font-bold text-slate-900">${account.balance.toLocaleString()}</p>
+                                <p className={`text-lg font-bold ${
+                                  account.type === 'PERSON' ? 
+                                    (account.balance > 0 ? 'text-emerald-600' : account.balance < 0 ? 'text-red-600' : 'text-slate-900') :
+                                    'text-slate-900'
+                                }`}>
+                                  {account.type === 'PERSON' && account.balance < 0 ? 
+                                    `($${Math.abs(account.balance).toLocaleString()})` :
+                                    `$${account.balance.toLocaleString()}`
+                                  }
+                                </p>
                               </div>
                               <Button
                                 size="sm"
@@ -572,7 +669,7 @@ function App() {
                                 className={`flex items-center gap-1 ${styles.button} text-white`}
                               >
                                 <Plus size={14} />
-                                Transaction
+                                {account.type === 'PERSON' ? 'IOU' : 'Transaction'}
                               </Button>
                             </div>
                           </div>
@@ -613,20 +710,26 @@ function App() {
                               <div className="flex items-center gap-4">
                                 <div className={`p-3 rounded-full ${
                                   transaction.type === 'INCOME' ? 'bg-emerald-100' : 
-                                  transaction.type === 'EXPENSE' ? 'bg-red-100' : 'bg-blue-100'
+                                  transaction.type === 'EXPENSE' ? 'bg-red-100' : 
+                                  transaction.type === 'DEBT' ? 'bg-purple-100' : 'bg-blue-100'
                                 }`}>
                                   {transaction.type === 'INCOME' ? 
                                     <ArrowUpRight className="h-5 w-5 text-emerald-600" /> :
                                     transaction.type === 'EXPENSE' ?
                                     <ArrowDownRight className="h-5 w-5 text-red-600" /> :
-                                    <ArrowUpRight className="h-5 w-5 text-blue-600" />
+                                    transaction.type === 'DEBT' ?
+                                    <User className="h-5 w-5 text-purple-600" /> :
+                                    <ArrowsLeftRight className="h-5 w-5 text-blue-600" />
                                   }
                                 </div>
                                 <div className="space-y-1">
                                   <div className="flex items-center gap-3">
                                     <p className="font-semibold text-slate-900">{transaction.description}</p>
                                     <Badge variant="outline" className="text-xs">
-                                      {transaction.type}
+                                      {transaction.type === 'DEBT' ? 
+                                        (transaction.debtDirection === 'THEY_BORROWED' ? 'THEY BORROWED' : 'I BORROWED') :
+                                        transaction.type
+                                      }
                                     </Badge>
                                   </div>
                                   <p className="text-sm text-slate-600">
@@ -640,10 +743,13 @@ function App() {
                               <div className="text-right space-y-1">
                                 <p className={`text-xl font-bold ${
                                   transaction.type === 'INCOME' ? 'text-emerald-600' : 
-                                  transaction.type === 'EXPENSE' ? 'text-red-600' : 'text-blue-600'
+                                  transaction.type === 'EXPENSE' ? 'text-red-600' : 
+                                  transaction.type === 'DEBT' ? 'text-purple-600' : 'text-blue-600'
                                 }`}>
                                   {transaction.type === 'INCOME' ? '+' : 
-                                   transaction.type === 'EXPENSE' ? '-' : ''}${transaction.amount.toLocaleString()}
+                                   transaction.type === 'EXPENSE' ? '-' : 
+                                   transaction.type === 'DEBT' ? 
+                                     (transaction.debtDirection === 'THEY_BORROWED' ? '+' : '-') : ''}${transaction.amount.toLocaleString()}
                                 </p>
                                 <div className="flex items-center gap-2 text-sm text-slate-500">
                                   <CalendarBlank size={14} />
@@ -661,7 +767,7 @@ function App() {
           </TabsContent>
         </Tabs>
 
-        {/* Add Account Modal */}
+        {/* Add Account Modal with Enhanced UI and Help Tooltips */}
         <Dialog open={isAddAccountModalOpen} onOpenChange={setIsAddAccountModalOpen}>
           <DialogContent className="sm:max-w-md bg-white">
             <DialogHeader>
@@ -675,7 +781,7 @@ function App() {
                 <Label htmlFor="account-name" className="text-slate-700">Account Name *</Label>
                 <Input
                   id="account-name"
-                  placeholder="e.g., Cash, Checking Account, Credit Card"
+                  placeholder="e.g., Cash, Checking Account, Credit Card, John Doe"
                   value={newAccountName}
                   onChange={(e) => setNewAccountName(e.target.value)}
                   className="bg-white border-slate-200"
@@ -683,7 +789,10 @@ function App() {
               </div>
               
               <div>
-                <Label htmlFor="account-type" className="text-slate-700">Account Type *</Label>
+                <div className="flex items-center gap-2 mb-2">
+                  <Label htmlFor="account-type" className="text-slate-700">Account Type *</Label>
+                  <HelpTooltip content="'Asset' for things you own (e.g., Bank Account), 'Liability' for debts you owe (e.g., Credit Card), and 'Person' for tracking money between you and someone else." />
+                </div>
                 <Select value={newAccountType} onValueChange={(value: any) => setNewAccountType(value)}>
                   <SelectTrigger className="bg-white border-slate-200">
                     <SelectValue />
@@ -691,12 +800,16 @@ function App() {
                   <SelectContent className="bg-white">
                     <SelectItem value="ASSET">Asset</SelectItem>
                     <SelectItem value="LIABILITY">Liability</SelectItem>
+                    <SelectItem value="PERSON">Person</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div>
-                <Label htmlFor="account-category" className="text-slate-700">Category</Label>
+                <div className="flex items-center gap-2 mb-2">
+                  <Label htmlFor="account-category" className="text-slate-700">Category</Label>
+                  <HelpTooltip content="Choose a category that best describes the account. This helps with organization and reporting." />
+                </div>
                 <Select value={newAccountCategory} onValueChange={(value: any) => setNewAccountCategory(value)}>
                   <SelectTrigger className="bg-white border-slate-200">
                     <SelectValue />
@@ -749,18 +862,34 @@ function App() {
           </DialogContent>
         </Dialog>
 
-        {/* Transaction Modal */}
+        {/* Enhanced Transaction Modal with All Transaction Types and Help Tooltips */}
         <Dialog open={isTransactionModalOpen} onOpenChange={setIsTransactionModalOpen}>
           <DialogContent className="sm:max-w-lg bg-white">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-slate-900">
                 <Receipt size={20} />
                 Add Transaction
+                {primaryAccountId && (
+                  <span className="font-normal text-slate-600"> for {(accounts || []).find(acc => acc.id === primaryAccountId)?.name}</span>
+                )}
               </DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
               <div>
-                <Label htmlFor="transaction-type" className="text-slate-700">Transaction Type *</Label>
+                <div className="flex items-center gap-2 mb-2">
+                  <Label htmlFor="transaction-type" className="text-slate-700">Transaction Type *</Label>
+                  <HelpTooltip content={
+                    transactionType === 'INCOME' ? 
+                      "Record any money you receive. This will increase the balance of the selected asset account. Ex: Receiving your monthly salary." :
+                    transactionType === 'EXPENSE' ?
+                      "Record any money you spend. This will decrease an asset's balance or increase a liability's balance. Ex: Buying groceries with your debit card." :
+                    transactionType === 'TRANSFER' ?
+                      "Record money moved between your own accounts. Ex: Moving money from your Checking account to your Savings account." :
+                    transactionType === 'DEBT' ?
+                      "Track money borrowed or lent without affecting your cash/bank balances directly. Use this to manage IOUs with a 'Person' account. Ex: Logging that you spotted a friend $20 for lunch." :
+                      "Select a transaction type to see specific help."
+                  } />
+                </div>
                 <Select value={transactionType} onValueChange={(value: any) => setTransactionType(value)}>
                   <SelectTrigger className="bg-white border-slate-200">
                     <SelectValue />
@@ -769,6 +898,7 @@ function App() {
                     <SelectItem value="INCOME">Income</SelectItem>
                     <SelectItem value="EXPENSE">Expense</SelectItem>
                     <SelectItem value="TRANSFER">Transfer</SelectItem>
+                    <SelectItem value="DEBT">Log Debt/IOU</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -848,11 +978,43 @@ function App() {
                         <SelectValue placeholder="Select account to transfer to" />
                       </SelectTrigger>
                       <SelectContent className="bg-white">
-                        {(accounts || []).filter(acc => acc.type === 'ASSET').map(account => (
+                        {(accounts || []).filter(acc => acc.id !== primaryAccountId).map(account => (
                           <SelectItem key={account.id} value={account.id}>
                             {account.name} (${account.balance.toLocaleString()})
                           </SelectItem>
                         ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </>
+              )}
+
+              {transactionType === 'DEBT' && (
+                <>
+                  <div>
+                    <Label htmlFor="person-account" className="text-slate-700">Person Account *</Label>
+                    <Select value={primaryAccountId} onValueChange={setPrimaryAccountId}>
+                      <SelectTrigger className="bg-white border-slate-200">
+                        <SelectValue placeholder="Select person account" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-white">
+                        {(accounts || []).filter(acc => acc.type === 'PERSON').map(account => (
+                          <SelectItem key={account.id} value={account.id}>
+                            {account.name} (Balance: ${account.balance.toLocaleString()})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="debt-direction" className="text-slate-700">Direction *</Label>
+                    <Select value={debtDirection} onValueChange={(value: any) => setDebtDirection(value)}>
+                      <SelectTrigger className="bg-white border-slate-200">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="bg-white">
+                        <SelectItem value="THEY_BORROWED">They Borrowed From Me</SelectItem>
+                        <SelectItem value="I_BORROWED">I Borrowed From Them</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -866,7 +1028,9 @@ function App() {
                   placeholder={
                     transactionType === 'INCOME' ? 'e.g., Salary, Gift, Freelance payment' :
                     transactionType === 'EXPENSE' ? 'e.g., Groceries, Gas, Utilities' :
-                    'e.g., Savings transfer, Account balance'
+                    transactionType === 'TRANSFER' ? 'e.g., Savings transfer, Account balance' :
+                    transactionType === 'DEBT' ? 'e.g., Lunch money, Movie tickets, Shared expense' :
+                    'Describe the transaction'
                   }
                   value={transactionDescription}
                   onChange={(e) => setTransactionDescription(e.target.value)}
@@ -876,17 +1040,25 @@ function App() {
 
               <div>
                 <Label htmlFor="transaction-category" className="text-slate-700">Category</Label>
-                <Input
-                  id="transaction-category"
-                  placeholder={
-                    transactionType === 'INCOME' ? 'e.g., Salary, Bonus, Investment' :
-                    transactionType === 'EXPENSE' ? 'e.g., Food, Transport, Entertainment' :
-                    'e.g., Savings, Emergency Fund'
-                  }
-                  value={transactionCategory}
-                  onChange={(e) => setTransactionCategory(e.target.value)}
-                  className="bg-white border-slate-200"
-                />
+                <Select value={transactionCategory} onValueChange={setTransactionCategory}>
+                  <SelectTrigger className="bg-white border-slate-200">
+                    <SelectValue placeholder="Select a category" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white">
+                    {transactionType === 'INCOME' && incomeCategories.map(category => (
+                      <SelectItem key={category} value={category}>{category}</SelectItem>
+                    ))}
+                    {transactionType === 'EXPENSE' && expenseCategories.map(category => (
+                      <SelectItem key={category} value={category}>{category}</SelectItem>
+                    ))}
+                    {transactionType === 'DEBT' && debtCategories.map(category => (
+                      <SelectItem key={category} value={category}>{category}</SelectItem>
+                    ))}
+                    {transactionType === 'TRANSFER' && (
+                      <SelectItem value="Transfer">Transfer</SelectItem>
+                    )}
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="flex gap-2 pt-4">
@@ -894,12 +1066,20 @@ function App() {
                   Cancel
                 </Button>
                 <Button onClick={addTransaction} className="flex-1 bg-blue-600 hover:bg-blue-700 text-white">
-                  Record Transaction
+                  {transactionType === 'DEBT' ? 'Log IOU' : 'Record Transaction'}
                 </Button>
               </div>
             </div>
           </DialogContent>
         </Dialog>
+
+        {/* Floating Action Button for Quick Transaction Entry */}
+        <Button
+          onClick={() => setIsTransactionModalOpen(true)}
+          className="fixed bottom-6 right-6 h-14 w-14 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-lg hover:shadow-xl transition-all z-50"
+        >
+          <Plus size={24} />
+        </Button>
       </div>
     </div>
   )

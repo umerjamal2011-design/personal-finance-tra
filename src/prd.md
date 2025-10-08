@@ -2,83 +2,95 @@
 
 ## Core Purpose & Success
 
-**Mission Statement**: Create a simple, intuitive personal finance tracker that helps users manage their money without confusing accounting jargon, making financial management accessible to everyone.
+**Mission Statement**: Create a simple, intuitive personal finance tracker that helps users manage their money without confusing accounting jargon, making financial management accessible to everyone while supporting comprehensive debt and IOU tracking.
 
 **Success Indicators**: 
-- Users can easily track income, expenses, and transfers without accounting knowledge
-- Complete transaction history is maintained with clear categorization
-- Real-time financial summaries provide immediate insight into financial health
-- Interface requires no learning curve for basic financial concepts
+- Users can easily track income, expenses, transfers, and IOUs without accounting knowledge
+- Complete transaction history is maintained with clear categorization and helpful guidance
+- Real-time financial summaries provide immediate insight into financial health including debt tracking
+- Interface requires no learning curve and provides contextual help throughout
+- Person accounts enable tracking of money borrowed and lent between individuals
 
-**Experience Qualities**: Simple, Intuitive, Approachable
+**Experience Qualities**: Simple, Intuitive, Helpful, Comprehensive
 
 ## Project Classification & Approach
 
-**Complexity Level**: Light Application (multiple features with persistent state)
+**Complexity Level**: Light Application (multiple features with persistent state and contextual help)
 
-**Primary User Activity**: Acting and Creating - users actively manage their personal finances through simple income/expense tracking
+**Primary User Activity**: Acting and Creating - users actively manage their personal finances through simple income/expense/debt tracking with guided assistance
 
 ## Thought Process for Feature Selection
 
-**Core Problem Analysis**: People need to track their personal finances but are intimidated by complex accounting concepts like debits, credits, and multiple account types.
+**Core Problem Analysis**: People need to track their personal finances including IOUs and debts but are intimidated by complex accounting concepts like debits, credits, and multiple account types.
 
-**User Context**: Everyday people who want to understand where their money comes from and where it goes, without needing an accounting degree.
+**User Context**: Everyday people who want to understand where their money comes from, where it goes, and who owes what to whom, without needing an accounting degree.
 
-**Critical Path**: Account Creation → Simple Transaction Recording → Financial Monitoring → Spending Analysis
+**Critical Path**: Account Creation → Simple Transaction Recording → Debt/IOU Tracking → Financial Monitoring → Comprehensive Analysis
 
 **Key Moments**: 
-1. Creating first account and seeing the simple interface
-2. Recording income/expense and watching balances update clearly
-3. Understanding spending patterns through transaction history
+1. Creating first account with helpful tooltips explaining each type
+2. Recording income/expense and watching balances update clearly with guidance
+3. Logging IOUs with person accounts and understanding debt tracking
+4. Using contextual help to understand financial concepts throughout the interface
 
 ## Essential Features
 
-### Simple Account Management
-- **Functionality**: Create accounts with only two types (Assets like bank accounts, cash; Liabilities like credit cards, loans)
-- **Purpose**: Simplified account structure that matches how people think about money
-- **Success Criteria**: Users understand their accounts without explanation
+### Enhanced Account Management
+- **Functionality**: Create accounts with three intuitive types (Assets like bank accounts, Liabilities like credit cards, Person accounts for IOUs)
+- **Purpose**: Comprehensive account structure that includes debt tracking between individuals while remaining simple
+- **Success Criteria**: Users understand all account types with integrated help tooltips
 
-### Intuitive Transaction Recording
-- **Functionality**: Record three simple transaction types: Income (money coming in), Expense (money going out), Transfer (moving money between accounts)
-- **Purpose**: Eliminate confusing debit/credit concepts in favor of natural language
-- **Success Criteria**: Anyone can record transactions without training
+### Comprehensive Transaction Recording
+- **Functionality**: Record four transaction types: Income (money coming in), Expense (money going out), Transfer (moving money between accounts), Debt/IOU (tracking money borrowed or lent)
+- **Purpose**: Complete financial tracking including interpersonal debts without complex accounting
+- **Success Criteria**: Anyone can record all transaction types with contextual guidance
 
-### Clear Financial Overview
-- **Functionality**: Display net worth, total assets, liabilities, income, and expenses with immediate updates
-- **Purpose**: Provide instant understanding of financial position
-- **Success Criteria**: Dashboard is immediately comprehensible to any user
+### Intelligent Financial Overview
+- **Functionality**: Display net worth, total assets, liabilities, income, and expenses with person account balances properly categorized
+- **Purpose**: Provide instant understanding of complete financial position including what you owe and what's owed to you
+- **Success Criteria**: Dashboard immediately shows comprehensive financial health with helpful explanations
 
-### Comprehensive Transaction History
-- **Functionality**: Chronological view of all income, expenses, and transfers with easy categorization
-- **Purpose**: Enable spending analysis and financial review
-- **Success Criteria**: Users can easily track and understand their money flow
+### Enhanced Transaction History
+- **Functionality**: Chronological view of all transactions including debt tracking with visual indicators and smart categorization
+- **Purpose**: Enable complete financial analysis including debt management
+- **Success Criteria**: Users can easily track and understand all money flow including IOUs
+
+### Contextual Help System
+- **Functionality**: Integrated help tooltips throughout the interface explaining financial concepts and features
+- **Purpose**: Eliminate confusion and provide education at the point of need
+- **Success Criteria**: Users can understand any feature without external documentation
 
 ## Design Direction
 
 ### Visual Tone & Identity
 
-**Emotional Response**: The design should feel friendly, approachable, and confidence-building - removing intimidation from financial management.
+**Emotional Response**: The design should feel friendly, approachable, confidence-building, and educational - removing intimidation from comprehensive financial management.
 
-**Design Personality**: Clean, modern, and welcoming. The interface should feel like a helpful friend rather than complex financial software.
+**Design Personality**: Clean, modern, helpful, and welcoming. The interface should feel like a knowledgeable friend guiding you through financial management.
 
-**Visual Metaphors**: Simple money management apps, clean banking interfaces, friendly budgeting tools with clear visual hierarchy.
+**Visual Metaphors**: Helpful financial assistant apps, educational interfaces, guided experiences with clear visual hierarchy and contextual assistance.
 
-**Simplicity Spectrum**: Minimal and focused - every element serves a clear purpose without overwhelming users.
+**Simplicity Spectrum**: Minimal yet comprehensive - every element serves a clear purpose with helpful guidance available when needed.
 
 ### Color Strategy
 
-**Color Scheme Type**: Friendly complementary palette with intuitive color meanings
+**Color Scheme Type**: Intuitive color system with meaningful associations
 
 **Primary Color**: Professional blue (#2563eb) - maintains trust while being approachable
 
 **Secondary Colors**: 
-- Emerald green (#10b981) for income and positive values
-- Red (#ef4444) for expenses and liabilities
+- Emerald green (#10b981) for income, assets, and positive values
+- Red (#ef4444) for expenses, liabilities, and money owed
+- Purple (#8b5cf6) for debt/IOU transactions and person accounts
 - Blue (#3b82f6) for transfers and neutral actions
 
 **Accent Color**: Blue for primary actions and important interactive elements
 
-**Color Psychology**: Green universally means "good/money coming in", red means "money going out", blue is neutral and trustworthy.
+**Color Psychology**: 
+- Green = money coming in/positive balances
+- Red = money going out/debts owed  
+- Purple = interpersonal debt tracking
+- Blue = neutral transfers and trust
 
 **Color Accessibility**: All color combinations maintain WCAG AA contrast ratios
 
@@ -86,127 +98,145 @@
 - White (#ffffff) backgrounds with dark slate (#0f172a) text
 - Colored backgrounds with white (#ffffff) text for buttons and highlights
 - Light gray (#f8fafc) backgrounds for sections
+- Tooltips use dark backgrounds (#1e293b) with white text for visibility
 
 ### Typography System
 
-**Font Pairing Strategy**: Single font family (Inter) with clear hierarchy
+**Font Pairing Strategy**: Single font family (Inter) with clear hierarchy and helpful secondary text
 
 **Typographic Hierarchy**: 
 - Headlines: 2xl-4xl, bold weight for main titles
-- Subheadings: lg-xl, semibold for section headers
+- Subheadings: lg-xl, semibold for section headers  
 - Body text: base size, regular weight for content
 - Numbers: semibold weight for financial values
+- Help text: sm size, medium weight for guidance
 
-**Font Personality**: Inter conveys friendliness and excellent readability
+**Font Personality**: Inter conveys friendliness, professionalism, and excellent readability for financial data
 
-**Readability Focus**: Clear spacing, optimal sizes for quick scanning of financial data
+**Readability Focus**: Clear spacing, optimal sizes for quick scanning of financial data and help content
 
-**Typography Consistency**: Consistent weights and sizes create predictable patterns
+**Typography Consistency**: Consistent weights and sizes create predictable, learnable patterns
 
-**Which fonts**: Inter from Google Fonts - friendly and highly legible
+**Which fonts**: Inter from Google Fonts - friendly, highly legible, excellent for numbers
 
-**Legibility Check**: Inter provides excellent number clarity crucial for financial data
+**Legibility Check**: Inter provides excellent number clarity crucial for financial data and small help text
 
 ### Visual Hierarchy & Layout
 
-**Attention Direction**: Net worth as primary focal point, followed by income/expense summary, then account details
+**Attention Direction**: Net worth as primary focal point, followed by financial summaries with help indicators, then detailed account information
 
-**White Space Philosophy**: Generous spacing creates calm, uncluttered experience
+**White Space Philosophy**: Generous spacing creates calm, uncluttered experience that accommodates help tooltips
 
-**Grid System**: Responsive layout that works beautifully on mobile and desktop
+**Grid System**: Responsive layout accommodating three account types (Asset, Liability, Person) that works beautifully on all devices
 
-**Responsive Approach**: Mobile-first design ensuring excellent experience on all devices
+**Responsive Approach**: Mobile-first design ensuring excellent experience with touch-friendly help tooltips
 
-**Content Density**: Balanced approach showing important data without overwhelming
+**Content Density**: Balanced approach showing comprehensive data with accessible help without overwhelming
 
 ### Animations
 
-**Purposeful Meaning**: Subtle, friendly transitions that reinforce the approachable nature
+**Purposeful Meaning**: Subtle, helpful transitions that reinforce the educational and approachable nature
 
-**Hierarchy of Movement**: Gentle hover effects, smooth modal transitions, positive feedback
+**Hierarchy of Movement**: 
+- Gentle hover effects on interactive elements
+- Smooth tooltip appearances and disappearances  
+- Positive feedback animations for successful actions
+- Smooth modal transitions for transaction entry
 
-**Contextual Appropriateness**: Conservative, friendly animations appropriate for financial context
+**Contextual Appropriateness**: Conservative, educational animations appropriate for comprehensive financial context
 
 ### UI Elements & Component Selection
 
 **Component Usage**: 
-- Cards for account groupings and financial summaries
-- Simple modals for transaction entry
-- Clear tabs for navigation
-- Easy-to-scan lists for transaction history
+- Cards for account groupings (Asset, Liability, Person) and financial summaries
+- Contextual modals for comprehensive transaction entry
+- Clear tabs for navigation between features
+- Scrollable areas for transaction history
+- Floating action button for quick access
+- Help tooltips integrated throughout
 
 **Component Customization**: 
-- Friendly colors for different transaction types
+- Color coding for transaction types (Income, Expense, Transfer, Debt)
+- Visual indicators for debt direction (borrowed from/lent to)
 - Rounded corners for approachable feel
 - Clear visual feedback for all interactions
+- Tooltip styling for optimal readability
 
-**Component States**: Obvious hover and active states for all interactive elements
+**Component States**: Obvious hover, active, and focus states for all interactive elements including help triggers
 
-**Icon Selection**: Phosphor Icons providing clear, friendly metaphors
+**Icon Selection**: Phosphor Icons providing clear, intuitive metaphors including person icons for debt tracking
 
 **Component Hierarchy**: 
-- Primary: Adding transactions and accounts
-- Secondary: Navigation and account management
-- Tertiary: Individual transaction details
+- Primary: Adding transactions with full type support, contextual help
+- Secondary: Account management with all types, navigation
+- Tertiary: Individual transaction details, help system
 
-**Spacing System**: Consistent, generous spacing for calm experience
+**Spacing System**: Consistent, generous spacing accommodating help elements for calm experience
 
-**Mobile Adaptation**: Touch-friendly design that works perfectly on phones
+**Mobile Adaptation**: Touch-friendly design with accessible help tooltips that work perfectly on phones
 
 ### Visual Consistency Framework
 
-**Design System Approach**: Component-based with friendly, consistent styling
+**Design System Approach**: Component-based with helpful, consistent styling and integrated guidance
 
 **Style Guide Elements**: 
-- Green for income, red for expenses, blue for transfers
-- Consistent card layouts and friendly spacing
-- Simple, clear form layouts
+- Color coding: Green (income), Red (expenses), Blue (transfers), Purple (debt/IOUs)
+- Consistent card layouts with helpful spacing
+- Simple, guided form layouts with contextual assistance
+- Unified help tooltip styling
 
-**Visual Rhythm**: Regular patterns create predictable, comfortable experience
+**Visual Rhythm**: Regular patterns create predictable, comfortable, learnable experience
 
-**Brand Alignment**: Friendly personal finance tool that builds confidence
+**Brand Alignment**: Comprehensive yet friendly personal finance tool that builds confidence through education
 
 ### Accessibility & Readability
 
-**Contrast Goal**: WCAG AA compliance minimum achieved throughout
+**Contrast Goal**: WCAG AA compliance minimum achieved throughout including help tooltips
 
 **Additional Accessibility Features**:
-- Clear focus indicators
-- Semantic HTML structure
-- Color meanings reinforced with icons and clear labels
-- Touch-friendly targets on mobile
+- Clear focus indicators on all interactive elements
+- Semantic HTML structure throughout
+- Color meanings reinforced with icons, clear labels, and contextual help
+- Touch-friendly targets on mobile including help triggers
+- Keyboard navigation support for all features including help system
 
 ## Edge Cases & Problem Scenarios
 
 **Potential Obstacles**: 
-- Users might try to over-categorize or complicate simple transactions
-- Confusion about which account type to choose
-- Transfer transactions between accounts
+- Users might confuse person accounts with regular accounts
+- Debt direction (who borrowed from whom) could be unclear
+- Transfer logic between different account types might be confusing
+- Users might not understand when to use which transaction type
 
 **Edge Case Handling**: 
-- Clear guidance text and examples throughout
-- Limited, obvious choices for account types
-- Simple transfer interface with clear from/to selection
+- Comprehensive contextual help throughout the interface
+- Clear examples in transaction descriptions and categories
+- Smart account filtering in transaction modals
+- Visual indicators for debt direction and account relationships
+- Guided transaction entry with conditional help
 
-**Technical Constraints**: Browser-based with reliable local storage
+**Technical Constraints**: Browser-based with reliable persistence and enhanced state management
 
 ## Implementation Considerations
 
-**Scalability Needs**: Simple data structure supports unlimited accounts and transactions with efficient organization
+**Scalability Needs**: Enhanced data structure supports unlimited accounts (including person accounts), transactions, and debt tracking with efficient organization
 
 **Testing Focus**: 
-- Validate transaction calculations are correct
-- Ensure interface is intuitive without instruction
-- Test mobile experience thoroughly
-- Verify data persistence reliability
+- Validate all transaction calculations including debt tracking
+- Ensure interface is intuitive with helpful guidance
+- Test help system effectiveness and accessibility
+- Verify mobile experience including tooltips
+- Confirm data persistence for all new features
 
 **Critical Questions**: 
-- Is the interface simple enough for anyone to use immediately?
-- Do the three transaction types cover all common use cases?
-- Is the account system simple but comprehensive?
+- Is the enhanced interface still simple enough for immediate use?
+- Do the four transaction types cover all common financial scenarios?
+- Is the three-account system (Asset/Liability/Person) comprehensive yet simple?
+- Does the help system effectively guide users without overwhelming them?
+- Is debt tracking intuitive and mathematically correct?
 
 ## Reflection
 
-This approach transforms complex accounting into simple personal finance management. By removing intimidating concepts like debits/credits and complex account types, we create a tool that anyone can use confidently. The friendly design and intuitive transaction types make financial management approachable while maintaining the functionality needed for comprehensive money tracking.
+This enhanced approach transforms complex accounting into comprehensive yet simple personal finance management. By adding person accounts and debt tracking while maintaining simplicity, we create a tool that handles real-world financial relationships. The integrated help system ensures users can learn as they go, making financial management both approachable and educational.
 
-The simplified model of Income/Expense/Transfer matches how people naturally think about money, making this tool immediately useful without requiring financial education.
+The expanded model of Income/Expense/Transfer/Debt with contextual help matches how people think about money relationships while providing the guidance needed for confident financial management. The person account system enables tracking of interpersonal financial relationships that traditional finance apps often ignore, making this a more complete solution for real-world money management.
