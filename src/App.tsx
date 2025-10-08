@@ -31,12 +31,12 @@ import {
   User
 } from '@phosphor-icons/react'
 
-// Professional accounting interfaces
+// Simple personal finance interfaces
 interface Account {
   id: string
   name: string
-  type: 'ASSET' | 'LIABILITY' | 'EQUITY' | 'REVENUE' | 'EXPENSE'
-  category: 'CASH' | 'BANK' | 'RECEIVABLE' | 'PAYABLE' | 'CLIENT' | 'VENDOR' | 'INVESTMENT' | 'OTHER'
+  type: 'ASSET' | 'LIABILITY'
+  category: 'CASH' | 'BANK' | 'INVESTMENT' | 'CREDIT_CARD' | 'LOAN' | 'OTHER'
   balance: number
   description?: string
   createdAt: string
@@ -44,13 +44,13 @@ interface Account {
 
 interface Transaction {
   id: string
-  accountId: string
-  amount: number
-  type: 'DEBIT' | 'CREDIT'
   description: string
-  reference?: string
+  amount: number
+  type: 'INCOME' | 'EXPENSE' | 'TRANSFER'
+  category: string // e.g., "Salary", "Groceries", "Utilities"
   timestamp: string
-  category?: string
+  primaryAccountId: string // The main account affected
+  secondaryAccountId?: string // Used only for transfers (the destination account)
 }
 
 function App() {
@@ -62,22 +62,22 @@ function App() {
   const [activeTab, setActiveTab] = useState('overview')
   const [isAddAccountModalOpen, setIsAddAccountModalOpen] = useState(false)
   const [isTransactionModalOpen, setIsTransactionModalOpen] = useState(false)
-  const [selectedAccountId, setSelectedAccountId] = useState<string>('')
   const [searchTerm, setSearchTerm] = useState('')
 
   // Form state for new account
   const [newAccountName, setNewAccountName] = useState('')
-  const [newAccountType, setNewAccountType] = useState<'ASSET' | 'LIABILITY' | 'EQUITY' | 'REVENUE' | 'EXPENSE'>('ASSET')
-  const [newAccountCategory, setNewAccountCategory] = useState<'CASH' | 'BANK' | 'RECEIVABLE' | 'PAYABLE' | 'CLIENT' | 'VENDOR' | 'INVESTMENT' | 'OTHER'>('CASH')
+  const [newAccountType, setNewAccountType] = useState<'ASSET' | 'LIABILITY'>('ASSET')
+  const [newAccountCategory, setNewAccountCategory] = useState<'CASH' | 'BANK' | 'INVESTMENT' | 'CREDIT_CARD' | 'LOAN' | 'OTHER'>('CASH')
   const [newAccountBalance, setNewAccountBalance] = useState('')
   const [newAccountDescription, setNewAccountDescription] = useState('')
 
   // Form state for new transaction
   const [transactionAmount, setTransactionAmount] = useState('')
-  const [transactionType, setTransactionType] = useState<'DEBIT' | 'CREDIT'>('DEBIT')
+  const [transactionType, setTransactionType] = useState<'INCOME' | 'EXPENSE' | 'TRANSFER'>('INCOME')
   const [transactionDescription, setTransactionDescription] = useState('')
-  const [transactionReference, setTransactionReference] = useState('')
   const [transactionCategory, setTransactionCategory] = useState('')
+  const [primaryAccountId, setPrimaryAccountId] = useState('')
+  const [secondaryAccountId, setSecondaryAccountId] = useState('')
 
   // Loading state
   const [isLoading, setIsLoading] = useState(true)
@@ -91,21 +91,25 @@ function App() {
   // Calculate financial summaries
   const assetAccounts = (accounts || []).filter(acc => acc.type === 'ASSET')
   const liabilityAccounts = (accounts || []).filter(acc => acc.type === 'LIABILITY')
-  const equityAccounts = (accounts || []).filter(acc => acc.type === 'EQUITY')
-  const revenueAccounts = (accounts || []).filter(acc => acc.type === 'REVENUE')
-  const expenseAccounts = (accounts || []).filter(acc => acc.type === 'EXPENSE')
 
   const totalAssets = assetAccounts.reduce((sum, acc) => sum + acc.balance, 0)
   const totalLiabilities = liabilityAccounts.reduce((sum, acc) => sum + acc.balance, 0)
-  const totalEquity = equityAccounts.reduce((sum, acc) => sum + acc.balance, 0)
-  const totalRevenue = revenueAccounts.reduce((sum, acc) => sum + acc.balance, 0)
-  const totalExpenses = expenseAccounts.reduce((sum, acc) => sum + acc.balance, 0)
   const netWorth = totalAssets - totalLiabilities
+
+  // Calculate income and expenses from transactions
+  const totalIncome = (transactions || [])
+    .filter(t => t.type === 'INCOME')
+    .reduce((sum, t) => sum + t.amount, 0)
+  
+  const totalExpenses = (transactions || [])
+    .filter(t => t.type === 'EXPENSE')
+    .reduce((sum, t) => sum + t.amount, 0)
 
   // Get transactions for a specific account
   const getAccountTransactions = (accountId: string) => {
-    return (transactions || []).filter(t => t.accountId === accountId)
-      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+    return (transactions || []).filter(t => 
+      t.primaryAccountId === accountId || t.secondaryAccountId === accountId
+    ).sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
   }
 
   // Add new account
@@ -140,10 +144,10 @@ function App() {
     toast.success('Account created successfully')
   }
 
-  // Add transaction to specific account
+  // Add transaction with new personal finance logic
   const addTransaction = () => {
-    if (!selectedAccountId || !transactionAmount || !transactionDescription.trim()) {
-      toast.error('Please fill in all required fields')
+    if (!transactionAmount || !transactionDescription.trim()) {
+      toast.error('Please fill in amount and description')
       return
     }
 
@@ -153,52 +157,122 @@ function App() {
       return
     }
 
-    const account = (accounts || []).find(acc => acc.id === selectedAccountId)
-    if (!account) {
-      toast.error('Invalid account selected')
-      return
-    }
-
-    // Create transaction record
+    // Create base transaction
     const newTransaction: Transaction = {
       id: Date.now().toString(),
-      accountId: selectedAccountId,
+      description: transactionDescription.trim(),
       amount,
       type: transactionType,
-      description: transactionDescription.trim(),
-      reference: transactionReference.trim() || undefined,
+      category: transactionCategory.trim() || 'General',
       timestamp: new Date().toISOString(),
-      category: transactionCategory.trim() || undefined
+      primaryAccountId,
+      secondaryAccountId: transactionType === 'TRANSFER' ? secondaryAccountId : undefined
     }
 
-    // Update account balance based on transaction type and account type
-    let balanceChange = 0
-    if (account.type === 'ASSET' || account.type === 'EXPENSE') {
-      balanceChange = transactionType === 'DEBIT' ? amount : -amount
-    } else {
-      balanceChange = transactionType === 'CREDIT' ? amount : -amount
-    }
+    // Handle different transaction types
+    switch (transactionType) {
+      case 'INCOME': {
+        if (!primaryAccountId) {
+          toast.error('Please select an account to deposit to')
+          return
+        }
+        
+        const account = (accounts || []).find(acc => acc.id === primaryAccountId)
+        if (!account) {
+          toast.error('Invalid account selected')
+          return
+        }
 
-    setAccounts(currentAccounts => 
-      (currentAccounts || []).map(acc => 
-        acc.id === selectedAccountId 
-          ? { ...acc, balance: acc.balance + balanceChange }
-          : acc
-      )
-    )
+        // Increase account balance for income
+        setAccounts(currentAccounts => 
+          (currentAccounts || []).map(acc => 
+            acc.id === primaryAccountId 
+              ? { ...acc, balance: acc.balance + amount }
+              : acc
+          )
+        )
+        break
+      }
+
+      case 'EXPENSE': {
+        if (!primaryAccountId) {
+          toast.error('Please select an account to pay from')
+          return
+        }
+        
+        const account = (accounts || []).find(acc => acc.id === primaryAccountId)
+        if (!account) {
+          toast.error('Invalid account selected')
+          return
+        }
+
+        // Handle expense differently based on account type
+        let balanceChange = 0
+        if (account.type === 'ASSET') {
+          // Assets decrease when spending money
+          balanceChange = -amount
+        } else if (account.type === 'LIABILITY') {
+          // Liabilities increase when spending on credit
+          balanceChange = amount
+        }
+
+        setAccounts(currentAccounts => 
+          (currentAccounts || []).map(acc => 
+            acc.id === primaryAccountId 
+              ? { ...acc, balance: acc.balance + balanceChange }
+              : acc
+          )
+        )
+        break
+      }
+
+      case 'TRANSFER': {
+        if (!primaryAccountId || !secondaryAccountId) {
+          toast.error('Please select both from and to accounts')
+          return
+        }
+
+        if (primaryAccountId === secondaryAccountId) {
+          toast.error('Cannot transfer to the same account')
+          return
+        }
+
+        const fromAccount = (accounts || []).find(acc => acc.id === primaryAccountId)
+        const toAccount = (accounts || []).find(acc => acc.id === secondaryAccountId)
+        
+        if (!fromAccount || !toAccount) {
+          toast.error('Invalid accounts selected')
+          return
+        }
+
+        // Transfer: decrease from account, increase to account
+        setAccounts(currentAccounts => 
+          (currentAccounts || []).map(acc => {
+            if (acc.id === primaryAccountId) {
+              return { ...acc, balance: acc.balance - amount }
+            } else if (acc.id === secondaryAccountId) {
+              return { ...acc, balance: acc.balance + amount }
+            }
+            return acc
+          })
+        )
+        break
+      }
+    }
 
     // Add transaction to history
     setTransactions(currentTransactions => [...(currentTransactions || []), newTransaction])
 
     // Reset form
     setTransactionAmount('')
-    setTransactionType('DEBIT')
+    setTransactionType('INCOME')
     setTransactionDescription('')
-    setTransactionReference('')
     setTransactionCategory('')
+    setPrimaryAccountId('')
+    setSecondaryAccountId('')
     setIsTransactionModalOpen(false)
 
-    toast.success(`Transaction of $${amount.toFixed(2)} recorded successfully`)
+    toast.success(`${transactionType.toLowerCase()} of $${amount.toFixed(2)} recorded successfully`)
   }
 
   // Filter accounts by search term
@@ -214,7 +288,8 @@ function App() {
       case 'CASH': return <Wallet className="h-5 w-5" />
       case 'BANK': return <Bank className="h-5 w-5" />
       case 'INVESTMENT': return <PiggyBank className="h-5 w-5" />
-      case 'CLIENT': case 'VENDOR': return <User className="h-5 w-5" />
+      case 'CREDIT_CARD': return <CreditCard className="h-5 w-5" />
+      case 'LOAN': return <Receipt className="h-5 w-5" />
       default: return <Buildings className="h-5 w-5" />
     }
   }
@@ -225,8 +300,8 @@ function App() {
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-600 border-t-transparent mx-auto mb-6"></div>
-          <h2 className="text-xl font-semibold text-slate-800 mb-2">Loading Financial Dashboard</h2>
-          <p className="text-slate-600">Preparing your accounts and transactions...</p>
+          <h2 className="text-xl font-semibold text-slate-800 mb-2">Loading Finance Tracker</h2>
+          <p className="text-slate-600">Setting up your personal finance dashboard...</p>
         </div>
       </div>
     )
@@ -237,8 +312,8 @@ function App() {
       <div className="container mx-auto p-6 max-w-7xl">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-slate-900 mb-2">Financial Dashboard</h1>
-          <p className="text-lg text-slate-600">Comprehensive accounting and financial management</p>
+          <h1 className="text-4xl font-bold text-slate-900 mb-2">Personal Finance Tracker</h1>
+          <p className="text-lg text-slate-600">Simple and intuitive personal finance management</p>
         </div>
 
         {/* Net Worth Card */}
@@ -316,10 +391,10 @@ function App() {
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-slate-600">Revenue</p>
-                      <p className="text-2xl font-bold text-blue-600">${totalRevenue.toLocaleString()}</p>
+                      <p className="text-sm font-medium text-slate-600">Total Income</p>
+                      <p className="text-2xl font-bold text-emerald-600">${totalIncome.toLocaleString()}</p>
                     </div>
-                    <ArrowUpRight className="h-8 w-8 text-blue-600" />
+                    <ArrowUpRight className="h-8 w-8 text-emerald-600" />
                   </div>
                 </CardContent>
               </Card>
@@ -328,10 +403,10 @@ function App() {
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-slate-600">Expenses</p>
-                      <p className="text-2xl font-bold text-orange-600">${totalExpenses.toLocaleString()}</p>
+                      <p className="text-sm font-medium text-slate-600">Total Expenses</p>
+                      <p className="text-2xl font-bold text-red-600">${totalExpenses.toLocaleString()}</p>
                     </div>
-                    <ArrowDownRight className="h-8 w-8 text-orange-600" />
+                    <ArrowDownRight className="h-8 w-8 text-red-600" />
                   </div>
                 </CardContent>
               </Card>
@@ -359,16 +434,21 @@ function App() {
                         .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
                         .slice(0, 10)
                         .map((transaction) => {
-                          const account = (accounts || []).find(acc => acc.id === transaction.accountId)
+                          const account = (accounts || []).find(acc => 
+                            acc.id === transaction.primaryAccountId
+                          )
                           return (
                             <div key={transaction.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
                               <div className="flex items-center gap-3">
                                 <div className={`p-2 rounded-full ${
-                                  transaction.type === 'DEBIT' ? 'bg-emerald-100' : 'bg-blue-100'
+                                  transaction.type === 'INCOME' ? 'bg-emerald-100' : 
+                                  transaction.type === 'EXPENSE' ? 'bg-red-100' : 'bg-blue-100'
                                 }`}>
-                                  {transaction.type === 'DEBIT' ? 
+                                  {transaction.type === 'INCOME' ? 
                                     <ArrowUpRight className="h-4 w-4 text-emerald-600" /> :
-                                    <ArrowDownRight className="h-4 w-4 text-blue-600" />
+                                    transaction.type === 'EXPENSE' ?
+                                    <ArrowDownRight className="h-4 w-4 text-red-600" /> :
+                                    <ArrowUpRight className="h-4 w-4 text-blue-600" />
                                   }
                                 </div>
                                 <div>
@@ -378,9 +458,11 @@ function App() {
                               </div>
                               <div className="text-right">
                                 <p className={`font-semibold ${
-                                  transaction.type === 'DEBIT' ? 'text-emerald-600' : 'text-blue-600'
+                                  transaction.type === 'INCOME' ? 'text-emerald-600' : 
+                                  transaction.type === 'EXPENSE' ? 'text-red-600' : 'text-blue-600'
                                 }`}>
-                                  {transaction.type === 'DEBIT' ? '+' : '-'}${transaction.amount.toLocaleString()}
+                                  {transaction.type === 'INCOME' ? '+' : 
+                                   transaction.type === 'EXPENSE' ? '-' : ''}${transaction.amount.toLocaleString()}
                                 </p>
                                 <p className="text-xs text-slate-500">
                                   {new Date(transaction.timestamp).toLocaleDateString()}
@@ -399,7 +481,7 @@ function App() {
           {/* Accounts Tab */}
           <TabsContent value="accounts" className="space-y-6">
             <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-              <h2 className="text-2xl font-bold text-slate-900">Chart of Accounts</h2>
+              <h2 className="text-2xl font-bold text-slate-900">My Accounts</h2>
               <div className="flex gap-4 w-full sm:w-auto">
                 <div className="relative flex-1 sm:flex-initial">
                   <MagnifyingGlass className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 h-4 w-4" />
@@ -421,7 +503,7 @@ function App() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {['ASSET', 'LIABILITY', 'EQUITY', 'REVENUE', 'EXPENSE'].map((type) => {
+              {['ASSET', 'LIABILITY'].map((type) => {
                 const typeAccounts = filteredAccounts.filter(acc => acc.type === type)
                 const typeTotal = typeAccounts.reduce((sum, acc) => sum + acc.balance, 0)
                 
@@ -438,24 +520,6 @@ function App() {
                       title: 'text-red-700',
                       icon: 'bg-red-100',
                       button: 'bg-red-600 hover:bg-red-700'
-                    }
-                    case 'EQUITY': return {
-                      header: 'bg-purple-50 border-b border-purple-100',
-                      title: 'text-purple-700',
-                      icon: 'bg-purple-100',
-                      button: 'bg-purple-600 hover:bg-purple-700'
-                    }
-                    case 'REVENUE': return {
-                      header: 'bg-blue-50 border-b border-blue-100',
-                      title: 'text-blue-700',
-                      icon: 'bg-blue-100',
-                      button: 'bg-blue-600 hover:bg-blue-700'
-                    }
-                    case 'EXPENSE': return {
-                      header: 'bg-orange-50 border-b border-orange-100',
-                      title: 'text-orange-700',
-                      icon: 'bg-orange-100',
-                      button: 'bg-orange-600 hover:bg-orange-700'
                     }
                     default: return {
                       header: 'bg-slate-50 border-b border-slate-100',
@@ -475,9 +539,6 @@ function App() {
                         <div className="flex items-center gap-2">
                           {type === 'ASSET' && <TrendUp size={20} />}
                           {type === 'LIABILITY' && <TrendDown size={20} />}
-                          {type === 'EQUITY' && <CreditCard size={20} />}
-                          {type === 'REVENUE' && <ArrowUpRight size={20} />}
-                          {type === 'EXPENSE' && <ArrowDownRight size={20} />}
                           {type} ACCOUNTS
                         </div>
                         <span className="text-lg font-bold">${typeTotal.toLocaleString()}</span>
@@ -505,7 +566,7 @@ function App() {
                               <Button
                                 size="sm"
                                 onClick={() => {
-                                  setSelectedAccountId(account.id)
+                                  setPrimaryAccountId(account.id)
                                   setIsTransactionModalOpen(true)
                                 }}
                                 className={`flex items-center gap-1 ${styles.button} text-white`}
@@ -544,16 +605,21 @@ function App() {
                       {(transactions || [])
                         .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
                         .map((transaction) => {
-                          const account = (accounts || []).find(acc => acc.id === transaction.accountId)
+                          const account = (accounts || []).find(acc => 
+                            acc.id === transaction.primaryAccountId
+                          )
                           return (
                             <div key={transaction.id} className="flex items-center justify-between p-6 border-b last:border-b-0 hover:bg-slate-50 transition-colors">
                               <div className="flex items-center gap-4">
                                 <div className={`p-3 rounded-full ${
-                                  transaction.type === 'DEBIT' ? 'bg-emerald-100' : 'bg-blue-100'
+                                  transaction.type === 'INCOME' ? 'bg-emerald-100' : 
+                                  transaction.type === 'EXPENSE' ? 'bg-red-100' : 'bg-blue-100'
                                 }`}>
-                                  {transaction.type === 'DEBIT' ? 
+                                  {transaction.type === 'INCOME' ? 
                                     <ArrowUpRight className="h-5 w-5 text-emerald-600" /> :
-                                    <ArrowDownRight className="h-5 w-5 text-blue-600" />
+                                    transaction.type === 'EXPENSE' ?
+                                    <ArrowDownRight className="h-5 w-5 text-red-600" /> :
+                                    <ArrowUpRight className="h-5 w-5 text-blue-600" />
                                   }
                                 </div>
                                 <div className="space-y-1">
@@ -566,16 +632,18 @@ function App() {
                                   <p className="text-sm text-slate-600">
                                     Account: {account?.name || 'Unknown Account'}
                                   </p>
-                                  {transaction.reference && (
-                                    <p className="text-sm text-slate-500">Reference: {transaction.reference}</p>
+                                  {transaction.category && (
+                                    <p className="text-sm text-slate-500">Category: {transaction.category}</p>
                                   )}
                                 </div>
                               </div>
                               <div className="text-right space-y-1">
                                 <p className={`text-xl font-bold ${
-                                  transaction.type === 'DEBIT' ? 'text-emerald-600' : 'text-blue-600'
+                                  transaction.type === 'INCOME' ? 'text-emerald-600' : 
+                                  transaction.type === 'EXPENSE' ? 'text-red-600' : 'text-blue-600'
                                 }`}>
-                                  {transaction.type === 'DEBIT' ? '+' : '-'}${transaction.amount.toLocaleString()}
+                                  {transaction.type === 'INCOME' ? '+' : 
+                                   transaction.type === 'EXPENSE' ? '-' : ''}${transaction.amount.toLocaleString()}
                                 </p>
                                 <div className="flex items-center gap-2 text-sm text-slate-500">
                                   <CalendarBlank size={14} />
@@ -623,9 +691,6 @@ function App() {
                   <SelectContent className="bg-white">
                     <SelectItem value="ASSET">Asset</SelectItem>
                     <SelectItem value="LIABILITY">Liability</SelectItem>
-                    <SelectItem value="EQUITY">Equity</SelectItem>
-                    <SelectItem value="REVENUE">Revenue</SelectItem>
-                    <SelectItem value="EXPENSE">Expense</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -640,10 +705,8 @@ function App() {
                     <SelectItem value="CASH">Cash</SelectItem>
                     <SelectItem value="BANK">Bank</SelectItem>
                     <SelectItem value="INVESTMENT">Investment</SelectItem>
-                    <SelectItem value="RECEIVABLE">Receivable</SelectItem>
-                    <SelectItem value="PAYABLE">Payable</SelectItem>
-                    <SelectItem value="CLIENT">Client</SelectItem>
-                    <SelectItem value="VENDOR">Vendor</SelectItem>
+                    <SelectItem value="CREDIT_CARD">Credit Card</SelectItem>
+                    <SelectItem value="LOAN">Loan</SelectItem>
                     <SelectItem value="OTHER">Other</SelectItem>
                   </SelectContent>
                 </Select>
@@ -693,11 +756,6 @@ function App() {
               <DialogTitle className="flex items-center gap-2 text-slate-900">
                 <Receipt size={20} />
                 Add Transaction
-                {selectedAccountId && (
-                  <span className="text-sm font-normal text-slate-600">
-                    - {(accounts || []).find(acc => acc.id === selectedAccountId)?.name}
-                  </span>
-                )}
               </DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
@@ -708,8 +766,9 @@ function App() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="bg-white">
-                    <SelectItem value="DEBIT">Debit (+)</SelectItem>
-                    <SelectItem value="CREDIT">Credit (-)</SelectItem>
+                    <SelectItem value="INCOME">Income</SelectItem>
+                    <SelectItem value="EXPENSE">Expense</SelectItem>
+                    <SelectItem value="TRANSFER">Transfer</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -728,24 +787,89 @@ function App() {
                 />
               </div>
 
+              {/* Conditional fields based on transaction type */}
+              {transactionType === 'INCOME' && (
+                <div>
+                  <Label htmlFor="deposit-account" className="text-slate-700">Deposit to Account *</Label>
+                  <Select value={primaryAccountId} onValueChange={setPrimaryAccountId}>
+                    <SelectTrigger className="bg-white border-slate-200">
+                      <SelectValue placeholder="Select account to deposit to" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-white">
+                      {(accounts || []).filter(acc => acc.type === 'ASSET').map(account => (
+                        <SelectItem key={account.id} value={account.id}>
+                          {account.name} (${account.balance.toLocaleString()})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              {transactionType === 'EXPENSE' && (
+                <div>
+                  <Label htmlFor="pay-from-account" className="text-slate-700">Pay from Account *</Label>
+                  <Select value={primaryAccountId} onValueChange={setPrimaryAccountId}>
+                    <SelectTrigger className="bg-white border-slate-200">
+                      <SelectValue placeholder="Select account to pay from" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-white">
+                      {(accounts || []).map(account => (
+                        <SelectItem key={account.id} value={account.id}>
+                          {account.name} (${account.balance.toLocaleString()})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              {transactionType === 'TRANSFER' && (
+                <>
+                  <div>
+                    <Label htmlFor="from-account" className="text-slate-700">From Account *</Label>
+                    <Select value={primaryAccountId} onValueChange={setPrimaryAccountId}>
+                      <SelectTrigger className="bg-white border-slate-200">
+                        <SelectValue placeholder="Select account to transfer from" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-white">
+                        {(accounts || []).filter(acc => acc.type === 'ASSET').map(account => (
+                          <SelectItem key={account.id} value={account.id}>
+                            {account.name} (${account.balance.toLocaleString()})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="to-account" className="text-slate-700">To Account *</Label>
+                    <Select value={secondaryAccountId} onValueChange={setSecondaryAccountId}>
+                      <SelectTrigger className="bg-white border-slate-200">
+                        <SelectValue placeholder="Select account to transfer to" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-white">
+                        {(accounts || []).filter(acc => acc.type === 'ASSET').map(account => (
+                          <SelectItem key={account.id} value={account.id}>
+                            {account.name} (${account.balance.toLocaleString()})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </>
+              )}
+
               <div>
                 <Label htmlFor="transaction-description" className="text-slate-700">Description *</Label>
                 <Input
                   id="transaction-description"
-                  placeholder="e.g., Payment received, Expense paid"
+                  placeholder={
+                    transactionType === 'INCOME' ? 'e.g., Salary, Gift, Freelance payment' :
+                    transactionType === 'EXPENSE' ? 'e.g., Groceries, Gas, Utilities' :
+                    'e.g., Savings transfer, Account balance'
+                  }
                   value={transactionDescription}
                   onChange={(e) => setTransactionDescription(e.target.value)}
-                  className="bg-white border-slate-200"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="transaction-reference" className="text-slate-700">Reference Number</Label>
-                <Input
-                  id="transaction-reference"
-                  placeholder="e.g., INV-001, CHK-1234"
-                  value={transactionReference}
-                  onChange={(e) => setTransactionReference(e.target.value)}
                   className="bg-white border-slate-200"
                 />
               </div>
@@ -754,7 +878,11 @@ function App() {
                 <Label htmlFor="transaction-category" className="text-slate-700">Category</Label>
                 <Input
                   id="transaction-category"
-                  placeholder="e.g., Office Supplies, Marketing"
+                  placeholder={
+                    transactionType === 'INCOME' ? 'e.g., Salary, Bonus, Investment' :
+                    transactionType === 'EXPENSE' ? 'e.g., Food, Transport, Entertainment' :
+                    'e.g., Savings, Emergency Fund'
+                  }
                   value={transactionCategory}
                   onChange={(e) => setTransactionCategory(e.target.value)}
                   className="bg-white border-slate-200"
