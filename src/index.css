@@ -12,40 +12,40 @@
 }
 
 :root {
-  /* Professional banking color palette */
-  --background: oklch(0.99 0.002 264);
-  --foreground: oklch(0.15 0.004 264);
+  /* Modern professional accounting palette */
+  --background: oklch(0.98 0.002 220);
+  --foreground: oklch(0.12 0.003 220);
 
-  --card: oklch(0.97 0.003 264);
-  --card-foreground: oklch(0.15 0.004 264);
-  --popover: oklch(0.99 0.002 264);
-  --popover-foreground: oklch(0.15 0.004 264);
+  --card: oklch(0.995 0.001 220);
+  --card-foreground: oklch(0.12 0.003 220);
+  --popover: oklch(0.995 0.001 220);
+  --popover-foreground: oklch(0.12 0.003 220);
 
-  /* Trust and stability - deep blue */
-  --primary: oklch(0.42 0.14 264);
-  --primary-foreground: oklch(0.99 0.002 264);
+  /* Professional navy - trust and authority */
+  --primary: oklch(0.35 0.12 240);
+  --primary-foreground: oklch(0.98 0.002 220);
   
-  /* Neutral professional gray */
-  --secondary: oklch(0.93 0.005 264);
-  --secondary-foreground: oklch(0.35 0.004 264);
+  /* Warm neutral gray */
+  --secondary: oklch(0.92 0.004 220);
+  --secondary-foreground: oklch(0.25 0.003 220);
   
-  /* Success and growth - emerald */
-  --accent: oklch(0.65 0.15 158);
-  --accent-foreground: oklch(0.99 0.002 264);
+  /* Financial growth - sophisticated green */
+  --accent: oklch(0.55 0.14 160);
+  --accent-foreground: oklch(0.98 0.002 220);
   
-  /* Warning for liabilities - warm red */
-  --destructive: oklch(0.55 0.18 25);
-  --destructive-foreground: oklch(0.99 0.002 264);
+  /* Alert/liability - refined red */
+  --destructive: oklch(0.52 0.16 20);
+  --destructive-foreground: oklch(0.98 0.002 220);
 
-  /* Supporting elements */
-  --muted: oklch(0.95 0.003 264);
-  --muted-foreground: oklch(0.45 0.004 264);
-  --border: oklch(0.89 0.003 264);
-  --input: oklch(0.89 0.003 264);
-  --ring: oklch(0.42 0.14 264);
+  /* Subtle supporting elements */
+  --muted: oklch(0.96 0.002 220);
+  --muted-foreground: oklch(0.42 0.003 220);
+  --border: oklch(0.88 0.003 220);
+  --input: oklch(0.88 0.003 220);
+  --ring: oklch(0.35 0.12 240);
 
-  /* Consistent radius for professional feel */
-  --radius: 0.75rem;
+  /* Sophisticated radius system */
+  --radius: 0.625rem;
 }
 
 @theme {
