@@ -125,6 +125,15 @@ function App() {
     ).sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
   }
 
+  // Helper function to get account name, handling deleted accounts
+  const getAccountName = (accountId: string) => {
+    if (accountId?.startsWith('DELETED_')) {
+      return '[Deleted Account]'
+    }
+    const account = (accounts || []).find(acc => acc.id === accountId)
+    return account?.name || '[Unknown Account]'
+  }
+
   // Predefined categories for better organization (enhanced with Bad Debt category)
   const incomeCategories = ['Salary', 'Bonus', 'Freelance', 'Investment', 'Gift', 'Other Income']
   const expenseCategories = ['Food', 'Transport', 'Utilities', 'Rent', 'Entertainment', 'Shopping', 'Healthcare', 'Bad Debt', 'Other Expense']
@@ -365,7 +374,7 @@ function App() {
     }
   }
 
-  // Delete account functionality with safety checks
+  // Delete account functionality with improved user experience
   const deleteAccount = (accountId: string) => {
     const accountToDelete = (accounts || []).find(acc => acc.id === accountId)
     if (!accountToDelete) {
@@ -373,26 +382,44 @@ function App() {
       return
     }
 
-    if (window.confirm('Are you sure you want to permanently delete this account?')) {
-      // Safety Check 1: Balance must be zero
-      if (accountToDelete.balance !== 0) {
-        toast.error('Cannot delete an account with a non-zero balance. Please clear the balance first.')
-        return
-      }
+    const accountTransactions = getAccountTransactions(accountId)
+    const hasBalance = accountToDelete.balance !== 0
+    const hasTransactions = accountTransactions.length > 0
 
-      // Safety Check 2: No transaction history
-      const accountTransactions = getAccountTransactions(accountId)
-      if (accountTransactions.length > 0) {
-        toast.error('Cannot delete an account with a transaction history. Please create a new account instead.')
-        return
-      }
+    // Create appropriate warning message
+    let warningMessage = 'Are you sure you want to permanently delete this account?'
+    
+    if (hasBalance && hasTransactions) {
+      warningMessage = `This account has a balance of $${Math.abs(accountToDelete.balance).toLocaleString()} and ${accountTransactions.length} transaction(s). Deleting it will:\n\n• Remove the account and its balance from your net worth calculation\n• Keep all transaction history for record-keeping\n\nAre you sure you want to delete "${accountToDelete.name}"?`
+    } else if (hasBalance) {
+      warningMessage = `This account has a balance of $${Math.abs(accountToDelete.balance).toLocaleString()}. Deleting it will remove this amount from your net worth calculation.\n\nAre you sure you want to delete "${accountToDelete.name}"?`
+    } else if (hasTransactions) {
+      warningMessage = `This account has ${accountTransactions.length} transaction(s). The transaction history will be preserved for record-keeping.\n\nAre you sure you want to delete "${accountToDelete.name}"?`
+    } else {
+      warningMessage = `Are you sure you want to delete "${accountToDelete.name}"? This action cannot be undone.`
+    }
 
-      // Both safety checks passed - proceed with deletion
+    if (window.confirm(warningMessage)) {
+      // Remove the account
       setAccounts(currentAccounts => 
         (currentAccounts || []).filter(acc => acc.id !== accountId)
       )
 
-      toast.success('Account deleted successfully')
+      // Update transactions to mark the account as deleted but preserve history
+      if (hasTransactions) {
+        setTransactions(currentTransactions =>
+          (currentTransactions || []).map(transaction => ({
+            ...transaction,
+            // Mark transactions with deleted account for display purposes
+            primaryAccountId: transaction.primaryAccountId === accountId ? 
+              `DELETED_${accountId}` : transaction.primaryAccountId,
+            secondaryAccountId: transaction.secondaryAccountId === accountId ? 
+              `DELETED_${accountId}` : transaction.secondaryAccountId
+          }))
+        )
+      }
+
+      toast.success(`Account "${accountToDelete.name}" deleted successfully`)
     }
   }
 
@@ -572,9 +599,6 @@ function App() {
                         .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
                         .slice(0, 10)
                         .map((transaction) => {
-                          const account = (accounts || []).find(acc => 
-                            acc.id === transaction.primaryAccountId
-                          )
                           return (
                             <div key={transaction.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
                               <div className="flex items-center gap-3">
@@ -594,7 +618,7 @@ function App() {
                                 </div>
                                 <div>
                                   <p className="font-medium text-slate-900">{transaction.description}</p>
-                                  <p className="text-sm text-slate-600">{account?.name}</p>
+                                  <p className="text-sm text-slate-600">{getAccountName(transaction.primaryAccountId)}</p>
                                 </div>
                               </div>
                               <div className="text-right">
@@ -799,9 +823,6 @@ function App() {
                       {(transactions || [])
                         .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
                         .map((transaction) => {
-                          const account = (accounts || []).find(acc => 
-                            acc.id === transaction.primaryAccountId
-                          )
                           return (
                             <div key={transaction.id} className="flex items-center justify-between p-6 border-b last:border-b-0 hover:bg-slate-50 transition-colors">
                               <div className="flex items-center gap-4">
@@ -830,7 +851,7 @@ function App() {
                                     </Badge>
                                   </div>
                                   <p className="text-sm text-slate-600">
-                                    Account: {account?.name || 'Unknown Account'}
+                                    Account: {getAccountName(transaction.primaryAccountId)}
                                   </p>
                                   {transaction.category && (
                                     <p className="text-sm text-slate-500">Category: {transaction.category}</p>
