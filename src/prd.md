@@ -1,114 +1,215 @@
-# Accounting Dashboard - Product Requirements Document
+# Financial Dashboard - Product Requirements Document
 
 ## Core Purpose & Success
-- **Mission Statement**: A professional accounting dashboard that provides comprehensive financial management with account-based transaction tracking for accounting professionals.
-- **Success Indicators**: Users can efficiently manage chart of accounts, record transactions within specific accounts, and maintain accurate financial records with full audit trails.
-- **Experience Qualities**: Professional, Intuitive, Comprehensive
+
+**Mission Statement**: Create a comprehensive, beautiful, and intuitive financial dashboard for personal and professional accounting that enables users to track accounts, manage transactions, and maintain complete financial records with history.
+
+**Success Indicators**: 
+- Users can easily create and manage multiple account types (Assets, Liabilities, Equity, Revenue, Expense)
+- Complete transaction history is maintained with full audit trail
+- Real-time financial summaries provide immediate insight into financial position
+- Intuitive interface requires minimal learning curve for accounting concepts
+
+**Experience Qualities**: Professional, Trustworthy, Efficient
 
 ## Project Classification & Approach
-- **Complexity Level**: Complex Application (advanced functionality with comprehensive accounting features)
-- **Primary User Activity**: Creating financial records and managing accounting data
+
+**Complexity Level**: Light Application (multiple features with persistent state)
+
+**Primary User Activity**: Acting and Creating - users actively manage their financial data through account creation and transaction recording
 
 ## Thought Process for Feature Selection
-- **Core Problem Analysis**: Accountants need a system that follows proper accounting principles with account-based transaction recording rather than simple peer-to-peer transfers.
-- **User Context**: Professional accountants managing business finances with proper chart of accounts structure.
-- **Critical Path**: Create accounts → Record transactions within accounts → Track balances and history
-- **Key Moments**: Account creation, transaction recording, financial reporting
+
+**Core Problem Analysis**: Users need a comprehensive system to track their financial position across multiple account types while maintaining complete transaction history for each account.
+
+**User Context**: Professional accountants and individuals who need to maintain detailed financial records with proper accounting principles (debits/credits) and complete audit trails.
+
+**Critical Path**: Account Creation → Transaction Recording → Financial Monitoring → Historical Analysis
+
+**Key Moments**: 
+1. Creating the first account and seeing the dashboard come alive
+2. Recording transactions and watching balances update in real-time
+3. Reviewing transaction history and financial summaries for insights
 
 ## Essential Features
 
-### Chart of Accounts Management
-- **What it does**: Create and organize accounts by type (Asset, Liability, Equity, Revenue, Expense) with categories
-- **Why it matters**: Fundamental accounting structure required for proper financial management
-- **Success criteria**: Accounts are properly categorized and balances update correctly
+### Account Management System
+- **Functionality**: Create accounts across five major types (Asset, Liability, Equity, Revenue, Expense) with categorization
+- **Purpose**: Proper chart of accounts structure following accounting principles
+- **Success Criteria**: Users can create accounts that properly reflect their financial structure
 
-### Account-Based Transactions
-- **What it does**: Record debits and credits directly to specific accounts with full transaction details
-- **Why it matters**: Proper double-entry accounting principles with complete audit trail
-- **Success criteria**: All transactions are recorded with proper references and account balances remain accurate
+### Transaction Recording with History
+- **Functionality**: Record debits and credits to specific accounts with complete metadata (description, reference, category, timestamp)
+- **Purpose**: Maintain complete audit trail of all financial activity
+- **Success Criteria**: Every transaction is recorded with full details and affects account balances correctly
 
-### Financial Dashboard
-- **What it does**: Real-time overview of financial position with account summaries
-- **Why it matters**: Quick assessment of financial health and account balances
-- **Success criteria**: Dashboard accurately reflects current financial position
+### Real-time Financial Dashboard
+- **Functionality**: Display net worth, total assets, liabilities, revenue, and expenses with live updates
+- **Purpose**: Provide immediate insight into financial position
+- **Success Criteria**: Dashboard updates instantly when transactions are recorded
 
-### Transaction History
-- **What it does**: Complete chronological record of all transactions across all accounts
-- **Why it matters**: Audit trail and financial analysis capabilities
-- **Success criteria**: All transactions are searchable and traceable
+### Complete Transaction History
+- **Functionality**: Chronological view of all transactions across all accounts with filtering capabilities
+- **Purpose**: Enable financial analysis and audit trail review
+- **Success Criteria**: Users can review and analyze their complete financial history
 
 ## Design Direction
 
 ### Visual Tone & Identity
-- **Emotional Response**: Trust, professionalism, reliability, and competence
-- **Design Personality**: Sophisticated, clean, authoritative, and trustworthy
-- **Visual Metaphors**: Banking institutions, professional offices, financial documents
-- **Simplicity Spectrum**: Clean and organized interface that handles complex data elegantly
+
+**Emotional Response**: The design should evoke trust, professionalism, and confidence - qualities essential for financial applications.
+
+**Design Personality**: Clean, sophisticated, and authoritative. The interface should feel like professional financial software while remaining approachable.
+
+**Visual Metaphors**: Modern banking interfaces, clean financial reports, and professional dashboards with clear data hierarchy.
+
+**Simplicity Spectrum**: Minimal yet comprehensive - clean lines and organized layouts that don't sacrifice functionality.
 
 ### Color Strategy
-- **Color Scheme Type**: Professional palette with distinct colors for different account types
-- **Primary Color**: Deep navy blue (oklch(0.35 0.12 240)) - conveys trust and authority
-- **Secondary Colors**: Warm neutral grays for supporting elements
-- **Accent Color**: Sophisticated green (oklch(0.55 0.14 160)) - represents growth and assets
-- **Color Psychology**: Navy builds trust, green suggests growth, red indicates caution for liabilities
-- **Color Accessibility**: All combinations meet WCAG AA standards with 4.5:1+ contrast ratios
-- **Foreground/Background Pairings**: 
-  - Primary text on background: oklch(0.12) on oklch(0.98) = 17.8:1 ratio ✓
-  - Primary button: oklch(0.98) on oklch(0.35) = 12.1:1 ratio ✓
-  - Accent elements: oklch(0.98) on oklch(0.55) = 8.2:1 ratio ✓
+
+**Color Scheme Type**: Professional complementary palette with accent colors for different financial categories
+
+**Primary Color**: Deep professional blue (#2563eb) - conveys trust, stability, and authority in financial contexts
+
+**Secondary Colors**: 
+- Emerald green (#10b981) for assets and positive values
+- Alert red (#ef4444) for liabilities and negative values  
+- Purple (#7c3aed) for equity
+- Orange (#f97316) for expenses
+
+**Accent Color**: Blue for primary actions and important interactive elements
+
+**Color Psychology**: Blue establishes trust and professionalism, green indicates growth and assets, red alerts to liabilities, creating an intuitive color-coded financial system.
+
+**Color Accessibility**: All color combinations maintain WCAG AA contrast ratios (4.5:1 minimum)
+
+**Foreground/Background Pairings**:
+- White (#ffffff) backgrounds with dark slate (#0f172a) text
+- Blue (#2563eb) backgrounds with white (#ffffff) text  
+- Colored accent backgrounds with white text for readability
+- Light gray (#f8fafc) backgrounds with dark slate text for sections
 
 ### Typography System
-- **Font Pairing Strategy**: Single font family (Inter) with comprehensive weight variations
-- **Typographic Hierarchy**: Clear distinction between headings, body text, and financial figures
-- **Font Personality**: Modern, professional, highly legible for financial data
-- **Readability Focus**: Optimized for numerical data and extended reading sessions
-- **Typography Consistency**: Consistent sizing and spacing throughout application
-- **Which fonts**: Inter (Google Fonts) - excellent for financial interfaces
-- **Legibility Check**: Inter provides excellent legibility for numbers and text ✓
+
+**Font Pairing Strategy**: Single font family (Inter) with varying weights for hierarchy
+
+**Typographic Hierarchy**: 
+- Headlines: 2xl-4xl, bold weight (700)
+- Subheadings: lg-xl, semibold weight (600)  
+- Body text: base size, regular weight (400)
+- Captions: sm size, medium weight (500)
+
+**Font Personality**: Inter conveys modernity, professionalism, and excellent readability across all sizes
+
+**Readability Focus**: 1.5x line height for body text, generous spacing between sections, optimal 45-75 character line length
+
+**Typography Consistency**: Consistent use of font weights and sizes creates predictable information hierarchy
+
+**Which fonts**: Inter from Google Fonts - excellent for financial interfaces with superior number rendering
+
+**Legibility Check**: Inter is highly legible at all sizes and weights, with excellent distinction between similar characters important for financial data
 
 ### Visual Hierarchy & Layout
-- **Attention Direction**: Financial summaries at top, detailed accounts below, transactions within accounts
-- **White Space Philosophy**: Generous spacing to prevent information overload
-- **Grid System**: Responsive grid that works across desktop and mobile devices
-- **Responsive Approach**: Mobile-first design that scales up elegantly
-- **Content Density**: Balanced density that presents comprehensive data without overwhelming
+
+**Attention Direction**: Large net worth display as primary focal point, followed by account summaries, then detailed listings
+
+**White Space Philosophy**: Generous spacing between cards and sections creates breathing room and emphasizes important financial data
+
+**Grid System**: Responsive CSS Grid for main layout areas, Flexbox for component-level alignment
+
+**Responsive Approach**: Mobile-first design that adapts gracefully to desktop with expanded layouts
+
+**Content Density**: Balanced approach - comprehensive data presentation without overwhelming users
 
 ### Animations
-- **Purposeful Meaning**: Subtle transitions that indicate state changes and guide attention
-- **Hierarchy of Movement**: Smooth expand/collapse for account details, gentle hover states
-- **Contextual Appropriateness**: Professional, subtle animations that enhance rather than distract
+
+**Purposeful Meaning**: Subtle transitions reinforce the reliable, professional nature of financial data while providing smooth interactions
+
+**Hierarchy of Movement**: Loading states, hover effects on interactive elements, smooth modal transitions
+
+**Contextual Appropriateness**: Conservative animation approach appropriate for professional financial context
 
 ### UI Elements & Component Selection
-- **Component Usage**: Cards for account groupings, collapsible sections for transaction details, modals for data entry
-- **Component Customization**: Color-coded cards for different account types, sophisticated form layouts
-- **Component States**: Clear hover and active states for all interactive elements
-- **Icon Selection**: Professional phosphor icons that clearly represent accounting concepts
-- **Component Hierarchy**: Dashboard cards → Account lists → Transaction details
-- **Spacing System**: Consistent 4px base unit for professional appearance
-- **Mobile Adaptation**: Collapsible navigation, stacked layouts, touch-friendly buttons
+
+**Component Usage**: 
+- Cards for account groupings and financial summaries
+- Modals for transaction entry and account creation
+- Tabs for main navigation between dashboard views
+- Tables/lists for transaction history
+- Form components for data entry
+
+**Component Customization**: 
+- Custom color schemes for different account types
+- Enhanced shadows and borders for professional appearance
+- Consistent border radius and spacing throughout
+
+**Component States**: Clear hover, active, and focus states for all interactive elements
+
+**Icon Selection**: Phosphor Icons providing clear financial metaphors (bank, wallet, trending arrows)
+
+**Component Hierarchy**: 
+- Primary: Account creation and transaction recording buttons
+- Secondary: Navigation tabs and search functionality  
+- Tertiary: Individual transaction items and account details
+
+**Spacing System**: Consistent use of Tailwind's spacing scale (4, 6, 8, 12, 16, 24px multiples)
+
+**Mobile Adaptation**: Stack layouts vertically on mobile, expand to multi-column on larger screens
 
 ### Visual Consistency Framework
-- **Design System Approach**: Component-based design with consistent patterns
-- **Style Guide Elements**: Color palette, typography scale, spacing system, component states
-- **Visual Rhythm**: Consistent card layouts, uniform spacing, predictable interactions
-- **Brand Alignment**: Professional financial services aesthetic
+
+**Design System Approach**: Component-based design with consistent color coding for account types
+
+**Style Guide Elements**: 
+- Color coding for account types (assets=green, liabilities=red, etc.)
+- Consistent card layouts and spacing
+- Standardized form layouts and validation
+
+**Visual Rhythm**: Regular spacing patterns and consistent component sizing create predictable interface patterns
+
+**Brand Alignment**: Professional financial software aesthetic with modern, clean execution
 
 ### Accessibility & Readability
-- **Contrast Goal**: WCAG AA compliance minimum, many elements exceed AAA standards
-- All text meets 4.5:1 contrast ratio minimum
-- Financial figures use high contrast for accuracy
-- Color coding supplemented with text labels
-- Keyboard navigation supported throughout
+
+**Contrast Goal**: WCAG AA compliance minimum (4.5:1) achieved across all text and interface elements
+
+**Additional Accessibility Features**:
+- Clear focus indicators for keyboard navigation
+- Semantic HTML structure for screen readers
+- Color coding supplemented with icons and text labels
+- Sufficient touch targets for mobile interaction
 
 ## Edge Cases & Problem Scenarios
-- **Potential Obstacles**: Complex accounting rules, data accuracy requirements, audit trail maintenance
-- **Edge Case Handling**: Input validation, balance verification, transaction history preservation
-- **Technical Constraints**: Data persistence, calculation accuracy, performance with large datasets
+
+**Potential Obstacles**: 
+- Users unfamiliar with accounting principles (debit/credit concepts)
+- Data loss if not properly persisted
+- Complex transaction scenarios requiring multiple account updates
+
+**Edge Case Handling**: 
+- Clear labeling and help text for accounting concepts
+- Persistent storage using useKV for data reliability
+- Simple transaction model focusing on single-account updates
+
+**Technical Constraints**: Browser-based application with local storage limitations
 
 ## Implementation Considerations
-- **Scalability Needs**: Support for growing number of accounts and transactions
-- **Testing Focus**: Financial calculation accuracy, data integrity, user workflow efficiency
-- **Critical Questions**: How to handle account deletions? What reporting features are needed?
+
+**Scalability Needs**: Data structure supports unlimited accounts and transactions with efficient filtering and sorting
+
+**Testing Focus**: 
+- Validate proper account balance calculations
+- Ensure transaction history accuracy
+- Test responsive design across device sizes
+- Verify data persistence functionality
+
+**Critical Questions**: 
+- How to best present accounting concepts to non-accounting users?
+- What level of financial reporting complexity is appropriate?
+- How to balance feature richness with interface simplicity?
 
 ## Reflection
-This approach creates a professional accounting tool that follows proper accounting principles while remaining accessible to users. The account-centric design with embedded transactions provides the structure accountants need while maintaining data integrity and providing comprehensive audit trails. The sophisticated design builds trust and confidence in financial data management.
+
+This approach creates a professional financial management tool that serves both accounting professionals and individuals needing comprehensive financial tracking. The design balances the complexity of proper accounting principles with an intuitive, modern interface that builds user confidence in financial management.
+
+The color-coded account system and clear visual hierarchy make complex financial data approachable while maintaining the rigor necessary for accurate financial record-keeping.

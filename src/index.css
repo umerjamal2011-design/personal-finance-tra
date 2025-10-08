@@ -3,49 +3,54 @@
 
 @layer base {
   * {
-    @apply border-border;
+    @apply border-slate-200;
   }
   
   html {
     font-family: 'Inter', system-ui, sans-serif;
   }
+  
+  body {
+    background: #f8fafc;
+    color: #0f172a;
+  }
 }
 
 :root {
-  /* Modern professional accounting palette */
-  --background: oklch(0.98 0.002 220);
-  --foreground: oklch(0.12 0.003 220);
+  /* Clean modern palette for financial applications */
+  --background: #ffffff;
+  --foreground: #0f172a;
 
-  --card: oklch(0.995 0.001 220);
-  --card-foreground: oklch(0.12 0.003 220);
-  --popover: oklch(0.995 0.001 220);
-  --popover-foreground: oklch(0.12 0.003 220);
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
 
-  /* Professional navy - trust and authority */
-  --primary: oklch(0.35 0.12 240);
-  --primary-foreground: oklch(0.98 0.002 220);
+  /* Professional blue */
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
   
-  /* Warm neutral gray */
-  --secondary: oklch(0.92 0.004 220);
-  --secondary-foreground: oklch(0.25 0.003 220);
+  /* Neutral gray */
+  --secondary: #f1f5f9;
+  --secondary-foreground: #334155;
   
-  /* Financial growth - sophisticated green */
-  --accent: oklch(0.55 0.14 160);
-  --accent-foreground: oklch(0.98 0.002 220);
+  /* Success green */
+  --accent: #10b981;
+  --accent-foreground: #ffffff;
   
-  /* Alert/liability - refined red */
-  --destructive: oklch(0.52 0.16 20);
-  --destructive-foreground: oklch(0.98 0.002 220);
+  /* Alert red */
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
 
-  /* Subtle supporting elements */
-  --muted: oklch(0.96 0.002 220);
-  --muted-foreground: oklch(0.42 0.003 220);
-  --border: oklch(0.88 0.003 220);
-  --input: oklch(0.88 0.003 220);
-  --ring: oklch(0.35 0.12 240);
+  /* Supporting colors */
+  --muted: #f8fafc;
+  --muted-foreground: #64748b;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #2563eb;
 
-  /* Sophisticated radius system */
-  --radius: 0.625rem;
+  /* Radius system */
+  --radius: 0.5rem;
 }
 
 @theme {
