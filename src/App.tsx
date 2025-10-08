@@ -32,7 +32,9 @@ import {
   User,
   ArrowsLeftRight,
   Trash,
-  FileX
+  FileX,
+  FunnelSimple,
+  X
 } from '@phosphor-icons/react'
 
 // Enhanced personal finance interfaces with support for person accounts and debt tracking
@@ -68,6 +70,14 @@ function App() {
   const [isAddAccountModalOpen, setIsAddAccountModalOpen] = useState(false)
   const [isTransactionModalOpen, setIsTransactionModalOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
+
+  // Transaction history filters
+  const [filterAccount, setFilterAccount] = useState<string>('all')
+  const [filterType, setFilterType] = useState<string>('all')
+  const [filterDateFrom, setFilterDateFrom] = useState('')
+  const [filterDateTo, setFilterDateTo] = useState('')
+  const [filterAmountMin, setFilterAmountMin] = useState('')
+  const [filterAmountMax, setFilterAmountMax] = useState('')
 
   // Form state for new account
   const [newAccountName, setNewAccountName] = useState('')
@@ -429,6 +439,58 @@ function App() {
     account.type.toLowerCase().includes(searchTerm.toLowerCase()) ||
     account.category.toLowerCase().includes(searchTerm.toLowerCase())
   )
+
+  // Filter transactions based on all filter criteria
+  const filteredTransactions = (transactions || []).filter(transaction => {
+    // Account filter
+    if (filterAccount !== 'all') {
+      const isInvolvedInTransaction = 
+        transaction.primaryAccountId === filterAccount || 
+        transaction.secondaryAccountId === filterAccount
+      if (!isInvolvedInTransaction) return false
+    }
+
+    // Type filter
+    if (filterType !== 'all' && transaction.type !== filterType) {
+      return false
+    }
+
+    // Date range filter
+    const transactionDate = new Date(transaction.timestamp)
+    if (filterDateFrom) {
+      const fromDate = new Date(filterDateFrom)
+      if (transactionDate < fromDate) return false
+    }
+    if (filterDateTo) {
+      const toDate = new Date(filterDateTo)
+      toDate.setHours(23, 59, 59, 999) // Include the entire day
+      if (transactionDate > toDate) return false
+    }
+
+    // Amount range filter
+    if (filterAmountMin && transaction.amount < parseFloat(filterAmountMin)) {
+      return false
+    }
+    if (filterAmountMax && transaction.amount > parseFloat(filterAmountMax)) {
+      return false
+    }
+
+    return true
+  })
+
+  // Clear all filters function
+  const clearAllFilters = () => {
+    setFilterAccount('all')
+    setFilterType('all')
+    setFilterDateFrom('')
+    setFilterDateTo('')
+    setFilterAmountMin('')
+    setFilterAmountMax('')
+  }
+
+  // Check if any filters are active
+  const hasActiveFilters = filterAccount !== 'all' || filterType !== 'all' || 
+    filterDateFrom || filterDateTo || filterAmountMin || filterAmountMax
 
   // Get account icon based on category and type
   const getAccountIcon = (category: string, type?: string) => {
@@ -805,83 +867,237 @@ function App() {
 
           {/* Transaction History Tab */}
           <TabsContent value="history" className="space-y-6">
-            <div className="flex justify-between items-center">
-              <h2 className="text-2xl font-bold text-slate-900">Transaction History</h2>
-            </div>
-
-            <Card className="bg-white shadow-lg border-0">
-              <CardContent className="p-0">
-                <ScrollArea className="h-96">
-                  {(transactions || []).length === 0 ? (
-                    <div className="text-center py-12">
-                      <Receipt className="h-16 w-16 text-slate-400 mx-auto mb-4" />
-                      <p className="text-slate-600 text-lg mb-2">No transactions recorded yet</p>
-                      <p className="text-slate-500">Start by adding accounts and recording transactions</p>
+            <div className="flex flex-col lg:flex-row gap-6">
+              {/* Filters Panel */}
+              <Card className="lg:w-80 bg-white shadow-lg border-0">
+                <CardHeader>
+                  <CardTitle className="flex items-center justify-between text-slate-900">
+                    <div className="flex items-center gap-2">
+                      <FunnelSimple size={20} />
+                      Filters
                     </div>
-                  ) : (
-                    <div className="space-y-0">
-                      {(transactions || [])
-                        .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
-                        .map((transaction) => {
-                          return (
-                            <div key={transaction.id} className="flex items-center justify-between p-6 border-b last:border-b-0 hover:bg-slate-50 transition-colors">
-                              <div className="flex items-center gap-4">
-                                <div className={`p-3 rounded-full ${
-                                  transaction.type === 'INCOME' ? 'bg-emerald-100' : 
-                                  transaction.type === 'EXPENSE' ? 'bg-red-100' : 
-                                  transaction.type === 'DEBT' ? 'bg-purple-100' : 'bg-blue-100'
-                                }`}>
-                                  {transaction.type === 'INCOME' ? 
-                                    <ArrowUpRight className="h-5 w-5 text-emerald-600" /> :
-                                    transaction.type === 'EXPENSE' ?
-                                    <ArrowDownRight className="h-5 w-5 text-red-600" /> :
-                                    transaction.type === 'DEBT' ?
-                                    <User className="h-5 w-5 text-purple-600" /> :
-                                    <ArrowsLeftRight className="h-5 w-5 text-blue-600" />
-                                  }
-                                </div>
-                                <div className="space-y-1">
-                                  <div className="flex items-center gap-3">
-                                    <p className="font-semibold text-slate-900">{transaction.description}</p>
-                                    <Badge variant="outline" className="text-xs">
-                                      {transaction.type === 'DEBT' ? 
-                                        (transaction.debtDirection === 'THEY_BORROWED' ? 'THEY BORROWED' : 'I BORROWED') :
-                                        transaction.type
-                                      }
-                                    </Badge>
-                                  </div>
-                                  <p className="text-sm text-slate-600">
-                                    Account: {getAccountName(transaction.primaryAccountId)}
-                                  </p>
-                                  {transaction.category && (
-                                    <p className="text-sm text-slate-500">Category: {transaction.category}</p>
-                                  )}
-                                </div>
-                              </div>
-                              <div className="text-right space-y-1">
-                                <p className={`text-xl font-bold ${
-                                  transaction.type === 'INCOME' ? 'text-emerald-600' : 
-                                  transaction.type === 'EXPENSE' ? 'text-red-600' : 
-                                  transaction.type === 'DEBT' ? 'text-purple-600' : 'text-blue-600'
-                                }`}>
-                                  {transaction.type === 'INCOME' ? '+' : 
-                                   transaction.type === 'EXPENSE' ? '-' : 
-                                   transaction.type === 'DEBT' ? 
-                                     (transaction.debtDirection === 'THEY_BORROWED' ? '+' : '-') : ''}${transaction.amount.toLocaleString()}
-                                </p>
-                                <div className="flex items-center gap-2 text-sm text-slate-500">
-                                  <CalendarBlank size={14} />
-                                  {new Date(transaction.timestamp).toLocaleDateString()} {new Date(transaction.timestamp).toLocaleTimeString()}
-                                </div>
-                              </div>
-                            </div>
-                          )
-                        })}
+                    {hasActiveFilters && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={clearAllFilters}
+                        className="flex items-center gap-1 text-xs border-slate-200 text-slate-600 hover:bg-slate-50"
+                      >
+                        <X size={12} />
+                        Clear All
+                      </Button>
+                    )}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {/* Account Filter */}
+                  <div>
+                    <Label className="text-sm font-medium text-slate-700">Account</Label>
+                    <Select value={filterAccount} onValueChange={setFilterAccount}>
+                      <SelectTrigger className="bg-white border-slate-200 mt-1">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="bg-white">
+                        <SelectItem value="all">All Accounts</SelectItem>
+                        {(accounts || []).map(account => (
+                          <SelectItem key={account.id} value={account.id}>
+                            {account.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Transaction Type Filter */}
+                  <div>
+                    <Label className="text-sm font-medium text-slate-700">Transaction Type</Label>
+                    <Select value={filterType} onValueChange={setFilterType}>
+                      <SelectTrigger className="bg-white border-slate-200 mt-1">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="bg-white">
+                        <SelectItem value="all">All Types</SelectItem>
+                        <SelectItem value="INCOME">Income</SelectItem>
+                        <SelectItem value="EXPENSE">Expense</SelectItem>
+                        <SelectItem value="TRANSFER">Transfer</SelectItem>
+                        <SelectItem value="DEBT">Debt/IOU</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Date Range Filter */}
+                  <div>
+                    <Label className="text-sm font-medium text-slate-700">Date Range</Label>
+                    <div className="space-y-2 mt-1">
+                      <Input
+                        type="date"
+                        placeholder="From date"
+                        value={filterDateFrom}
+                        onChange={(e) => setFilterDateFrom(e.target.value)}
+                        className="bg-white border-slate-200"
+                      />
+                      <Input
+                        type="date"
+                        placeholder="To date"
+                        value={filterDateTo}
+                        onChange={(e) => setFilterDateTo(e.target.value)}
+                        className="bg-white border-slate-200"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Amount Range Filter */}
+                  <div>
+                    <Label className="text-sm font-medium text-slate-700">Amount Range</Label>
+                    <div className="space-y-2 mt-1">
+                      <Input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        placeholder="Min amount"
+                        value={filterAmountMin}
+                        onChange={(e) => setFilterAmountMin(e.target.value)}
+                        className="bg-white border-slate-200"
+                      />
+                      <Input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        placeholder="Max amount"
+                        value={filterAmountMax}
+                        onChange={(e) => setFilterAmountMax(e.target.value)}
+                        className="bg-white border-slate-200"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Filter Summary */}
+                  {hasActiveFilters && (
+                    <div className="pt-4 border-t border-slate-200">
+                      <p className="text-sm text-slate-600 mb-2">Active Filters:</p>
+                      <div className="space-y-1">
+                        {filterAccount !== 'all' && (
+                          <Badge variant="secondary" className="text-xs">
+                            Account: {getAccountName(filterAccount)}
+                          </Badge>
+                        )}
+                        {filterType !== 'all' && (
+                          <Badge variant="secondary" className="text-xs">
+                            Type: {filterType}
+                          </Badge>
+                        )}
+                        {(filterDateFrom || filterDateTo) && (
+                          <Badge variant="secondary" className="text-xs">
+                            Date: {filterDateFrom || '...'} to {filterDateTo || '...'}
+                          </Badge>
+                        )}
+                        {(filterAmountMin || filterAmountMax) && (
+                          <Badge variant="secondary" className="text-xs">
+                            Amount: ${filterAmountMin || '0'} - ${filterAmountMax || '∞'}
+                          </Badge>
+                        )}
+                      </div>
                     </div>
                   )}
-                </ScrollArea>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+
+              {/* Transaction List */}
+              <div className="flex-1">
+                <div className="flex justify-between items-center mb-6">
+                  <div>
+                    <h2 className="text-2xl font-bold text-slate-900">Transaction History</h2>
+                    <p className="text-sm text-slate-600 mt-1">
+                      Showing {filteredTransactions.length} of {(transactions || []).length} transactions
+                    </p>
+                  </div>
+                </div>
+
+                <Card className="bg-white shadow-lg border-0">
+                  <CardContent className="p-0">
+                    <ScrollArea className="h-96">
+                      {filteredTransactions.length === 0 ? (
+                        <div className="text-center py-12">
+                          <Receipt className="h-16 w-16 text-slate-400 mx-auto mb-4" />
+                          <p className="text-slate-600 text-lg mb-2">
+                            {(transactions || []).length === 0 ? 'No transactions recorded yet' : 'No transactions match your filters'}
+                          </p>
+                          <p className="text-slate-500">
+                            {(transactions || []).length === 0 ? 
+                              'Start by adding accounts and recording transactions' : 
+                              'Try adjusting your filter criteria'
+                            }
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="space-y-0">
+                          {filteredTransactions
+                            .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+                            .map((transaction) => {
+                              return (
+                                <div key={transaction.id} className="flex items-center justify-between p-6 border-b last:border-b-0 hover:bg-slate-50 transition-colors">
+                                  <div className="flex items-center gap-4">
+                                    <div className={`p-3 rounded-full ${
+                                      transaction.type === 'INCOME' ? 'bg-emerald-100' : 
+                                      transaction.type === 'EXPENSE' ? 'bg-red-100' : 
+                                      transaction.type === 'DEBT' ? 'bg-purple-100' : 'bg-blue-100'
+                                    }`}>
+                                      {transaction.type === 'INCOME' ? 
+                                        <ArrowUpRight className="h-5 w-5 text-emerald-600" /> :
+                                        transaction.type === 'EXPENSE' ?
+                                        <ArrowDownRight className="h-5 w-5 text-red-600" /> :
+                                        transaction.type === 'DEBT' ?
+                                        <User className="h-5 w-5 text-purple-600" /> :
+                                        <ArrowsLeftRight className="h-5 w-5 text-blue-600" />
+                                      }
+                                    </div>
+                                    <div className="space-y-1">
+                                      <div className="flex items-center gap-3">
+                                        <p className="font-semibold text-slate-900">{transaction.description}</p>
+                                        <Badge variant="outline" className="text-xs">
+                                          {transaction.type === 'DEBT' ? 
+                                            (transaction.debtDirection === 'THEY_BORROWED' ? 'THEY BORROWED' : 'I BORROWED') :
+                                            transaction.type
+                                          }
+                                        </Badge>
+                                      </div>
+                                      <p className="text-sm text-slate-600">
+                                        Account: {getAccountName(transaction.primaryAccountId)}
+                                        {transaction.secondaryAccountId && (
+                                          <span> → {getAccountName(transaction.secondaryAccountId)}</span>
+                                        )}
+                                      </p>
+                                      {transaction.category && (
+                                        <p className="text-sm text-slate-500">Category: {transaction.category}</p>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <div className="text-right space-y-1">
+                                    <p className={`text-xl font-bold ${
+                                      transaction.type === 'INCOME' ? 'text-emerald-600' : 
+                                      transaction.type === 'EXPENSE' ? 'text-red-600' : 
+                                      transaction.type === 'DEBT' ? 'text-purple-600' : 'text-blue-600'
+                                    }`}>
+                                      {transaction.type === 'INCOME' ? '+' : 
+                                       transaction.type === 'EXPENSE' ? '-' : 
+                                       transaction.type === 'DEBT' ? 
+                                         (transaction.debtDirection === 'THEY_BORROWED' ? '+' : '-') : ''}${transaction.amount.toLocaleString()}
+                                    </p>
+                                    <div className="flex items-center gap-2 text-sm text-slate-500">
+                                      <CalendarBlank size={14} />
+                                      {new Date(transaction.timestamp).toLocaleDateString()} {new Date(transaction.timestamp).toLocaleTimeString()}
+                                    </div>
+                                  </div>
+                                </div>
+                              )
+                            })}
+                        </div>
+                      )}
+                    </ScrollArea>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
           </TabsContent>
         </Tabs>
 
