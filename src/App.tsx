@@ -542,36 +542,36 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
-      <div className="container mx-auto p-6 max-w-7xl">
+      <div className="container mx-auto p-4 sm:p-6 max-w-7xl">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-slate-900 mb-2">Personal Finance Tracker</h1>
-          <p className="text-lg text-slate-600">Simple and intuitive personal finance management</p>
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mb-2">Personal Finance Tracker</h1>
+          <p className="text-base sm:text-lg text-slate-600">Simple and intuitive personal finance management</p>
         </div>
 
         {/* Net Worth Card with Help Tooltip */}
-        <Card className="mb-8 bg-gradient-to-r from-blue-600 to-purple-700 text-white border-0 shadow-xl">
-          <CardContent className="p-8">
-            <div className="flex items-center justify-between">
-              <div>
+        <Card className="mb-6 sm:mb-8 bg-gradient-to-r from-blue-600 to-purple-700 text-white border-0 shadow-xl">
+          <CardContent className="p-4 sm:p-6 lg:p-8">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 lg:gap-0">
+              <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
                   <p className="text-blue-100 text-sm font-medium">Total Net Worth</p>
                   <HelpTooltip content="Your Net Worth is the value of everything you own (Assets) minus everything you owe (Liabilities). It's a snapshot of your overall financial health." />
                 </div>
-                <p className="text-4xl font-bold">${netWorth.toLocaleString()}</p>
+                <p className="text-2xl sm:text-3xl lg:text-4xl font-bold">${netWorth.toLocaleString()}</p>
                 <p className="text-blue-100 text-sm mt-2">
                   {netWorth >= 0 ? 'Positive Financial Position' : 'Requires Attention'}
                 </p>
               </div>
-              <div className="flex items-center space-x-4">
+              <div className="flex items-center justify-center lg:justify-end space-x-3 sm:space-x-4 pt-4 lg:pt-0 border-t lg:border-t-0 border-blue-400/30">
                 <div className="text-center">
-                  <p className="text-2xl font-bold">${totalAssets.toLocaleString()}</p>
-                  <p className="text-blue-100 text-sm">Assets</p>
+                  <p className="text-lg sm:text-xl lg:text-2xl font-bold">${totalAssets.toLocaleString()}</p>
+                  <p className="text-blue-100 text-xs sm:text-sm">Assets</p>
                 </div>
-                <div className="text-blue-200 text-2xl">-</div>
+                <div className="text-blue-200 text-lg sm:text-xl lg:text-2xl">-</div>
                 <div className="text-center">
-                  <p className="text-2xl font-bold">${totalLiabilities.toLocaleString()}</p>
-                  <p className="text-blue-100 text-sm">Liabilities</p>
+                  <p className="text-lg sm:text-xl lg:text-2xl font-bold">${totalLiabilities.toLocaleString()}</p>
+                  <p className="text-blue-100 text-xs sm:text-sm">Liabilities</p>
                 </div>
               </div>
             </div>
@@ -579,82 +579,83 @@ function App() {
         </Card>
 
         {/* Navigation Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-6">
-          <TabsList className="grid w-full grid-cols-3 mb-6 bg-white shadow-lg">
-            <TabsTrigger value="overview" className="flex items-center gap-2">
-              <CurrencyDollar size={16} />
-              Overview
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-4 sm:mb-6">
+          <TabsList className="grid w-full grid-cols-3 mb-4 sm:mb-6 bg-white shadow-lg h-auto">
+            <TabsTrigger value="overview" className="flex items-center gap-1 sm:gap-2 py-2 sm:py-3 text-xs sm:text-sm">
+              <CurrencyDollar size={14} className="sm:w-4 sm:h-4" />
+              <span className="hidden xs:inline sm:inline">Overview</span>
+              <span className="xs:hidden sm:hidden">Home</span>
             </TabsTrigger>
-            <TabsTrigger value="accounts" className="flex items-center gap-2">
-              <Bank size={16} />
-              Accounts
+            <TabsTrigger value="accounts" className="flex items-center gap-1 sm:gap-2 py-2 sm:py-3 text-xs sm:text-sm">
+              <Bank size={14} className="sm:w-4 sm:h-4" />
+              <span>Accounts</span>
             </TabsTrigger>
-            <TabsTrigger value="history" className="flex items-center gap-2">
-              <ClockCounterClockwise size={16} />
-              History
+            <TabsTrigger value="history" className="flex items-center gap-1 sm:gap-2 py-2 sm:py-3 text-xs sm:text-sm">
+              <ClockCounterClockwise size={14} className="sm:w-4 sm:h-4" />
+              <span>History</span>
             </TabsTrigger>
           </TabsList>
 
           {/* Overview Tab */}
-          <TabsContent value="overview" className="space-y-6">
+          <TabsContent value="overview" className="space-y-4 sm:space-y-6">
             {/* Financial Summary Cards with Help Tooltips */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
               <Card className="bg-white shadow-lg border-0 hover:shadow-xl transition-shadow">
-                <CardContent className="p-6">
+                <CardContent className="p-4 sm:p-6">
                   <div className="flex items-center justify-between">
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 mb-1">
                         <p className="text-sm font-medium text-slate-600">Total Assets</p>
                         <HelpTooltip content="Assets are resources with economic value that you own, such as cash, bank accounts, investments, or money others owe you." />
                       </div>
-                      <p className="text-2xl font-bold text-emerald-600">${totalAssets.toLocaleString()}</p>
+                      <p className="text-xl sm:text-2xl font-bold text-emerald-600">${totalAssets.toLocaleString()}</p>
                     </div>
-                    <TrendUp className="h-8 w-8 text-emerald-600" />
+                    <TrendUp className="h-6 w-6 sm:h-8 sm:w-8 text-emerald-600 flex-shrink-0" />
                   </div>
                 </CardContent>
               </Card>
 
               <Card className="bg-white shadow-lg border-0 hover:shadow-xl transition-shadow">
-                <CardContent className="p-6">
+                <CardContent className="p-4 sm:p-6">
                   <div className="flex items-center justify-between">
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 mb-1">
                         <p className="text-sm font-medium text-slate-600">Total Liabilities</p>
                         <HelpTooltip content="Liabilities are debts or financial obligations you owe to others, such as credit card debt, loans, or money you borrowed." />
                       </div>
-                      <p className="text-2xl font-bold text-red-600">${totalLiabilities.toLocaleString()}</p>
+                      <p className="text-xl sm:text-2xl font-bold text-red-600">${totalLiabilities.toLocaleString()}</p>
                     </div>
-                    <TrendDown className="h-8 w-8 text-red-600" />
+                    <TrendDown className="h-6 w-6 sm:h-8 sm:w-8 text-red-600 flex-shrink-0" />
                   </div>
                 </CardContent>
               </Card>
 
               <Card className="bg-white shadow-lg border-0 hover:shadow-xl transition-shadow">
-                <CardContent className="p-6">
+                <CardContent className="p-4 sm:p-6">
                   <div className="flex items-center justify-between">
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 mb-1">
                         <p className="text-sm font-medium text-slate-600">Total Income</p>
                         <HelpTooltip content="This shows your total income over time based on the income transactions you've recorded in the app." />
                       </div>
-                      <p className="text-2xl font-bold text-emerald-600">${totalIncome.toLocaleString()}</p>
+                      <p className="text-xl sm:text-2xl font-bold text-emerald-600">${totalIncome.toLocaleString()}</p>
                     </div>
-                    <ArrowUpRight className="h-8 w-8 text-emerald-600" />
+                    <ArrowUpRight className="h-6 w-6 sm:h-8 sm:w-8 text-emerald-600 flex-shrink-0" />
                   </div>
                 </CardContent>
               </Card>
 
               <Card className="bg-white shadow-lg border-0 hover:shadow-xl transition-shadow">
-                <CardContent className="p-6">
+                <CardContent className="p-4 sm:p-6">
                   <div className="flex items-center justify-between">
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 mb-1">
                         <p className="text-sm font-medium text-slate-600">Total Expenses</p>
                         <HelpTooltip content="This shows your total spending over time based on the expense transactions you've recorded in the app." />
                       </div>
-                      <p className="text-2xl font-bold text-red-600">${totalExpenses.toLocaleString()}</p>
+                      <p className="text-xl sm:text-2xl font-bold text-red-600">${totalExpenses.toLocaleString()}</p>
                     </div>
-                    <ArrowDownRight className="h-8 w-8 text-red-600" />
+                    <ArrowDownRight className="h-6 w-6 sm:h-8 sm:w-8 text-red-600 flex-shrink-0" />
                   </div>
                 </CardContent>
               </Card>
@@ -730,11 +731,11 @@ function App() {
           </TabsContent>
 
           {/* Accounts Tab */}
-          <TabsContent value="accounts" className="space-y-6">
-            <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-              <h2 className="text-2xl font-bold text-slate-900">My Accounts</h2>
-              <div className="flex gap-4 w-full sm:w-auto">
-                <div className="relative flex-1 sm:flex-initial">
+          <TabsContent value="accounts" className="space-y-4 sm:space-y-6">
+            <div className="flex flex-col gap-4 items-start">
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900">My Accounts</h2>
+              <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                <div className="relative flex-1 sm:flex-initial sm:min-w-[250px]">
                   <MagnifyingGlass className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 h-4 w-4" />
                   <Input
                     placeholder="Search accounts..."
@@ -745,7 +746,7 @@ function App() {
                 </div>
                 <Button 
                   onClick={() => setIsAddAccountModalOpen(true)} 
-                  className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white shadow-lg"
+                  className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white shadow-lg justify-center sm:justify-start"
                 >
                   <Plus size={16} />
                   Add Account
@@ -753,7 +754,7 @@ function App() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
               {['ASSET', 'LIABILITY', 'PERSON'].map((type) => {
                 const typeAccounts = filteredAccounts.filter(acc => acc.type === type)
                 const typeTotal = typeAccounts.reduce((sum, acc) => sum + acc.balance, 0)
@@ -792,12 +793,12 @@ function App() {
                 return typeAccounts.length > 0 && (
                   <Card key={type} className="bg-white shadow-lg border-0">
                     <CardHeader className={styles.header}>
-                      <CardTitle className={`flex items-center justify-between ${styles.title}`}>
+                      <CardTitle className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 ${styles.title}`}>
                         <div className="flex items-center gap-2">
                           {type === 'ASSET' && <TrendUp size={20} />}
                           {type === 'LIABILITY' && <TrendDown size={20} />}
                           {type === 'PERSON' && <User size={20} />}
-                          {type} ACCOUNTS
+                          <span className="text-sm sm:text-base">{type} ACCOUNTS</span>
                         </div>
                         <span className="text-lg font-bold">
                           ${type === 'PERSON' && typeTotal < 0 ? 
@@ -810,13 +811,13 @@ function App() {
                     <CardContent className="p-0">
                       <div className="space-y-0">
                         {typeAccounts.map((account) => (
-                          <div key={account.id} className="flex items-center justify-between p-4 border-b last:border-b-0 hover:bg-slate-50 transition-colors">
-                            <div className="flex items-center gap-3">
-                              <div className={`p-2 rounded-lg ${styles.icon}`}>
+                          <div key={account.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 border-b last:border-b-0 hover:bg-slate-50 transition-colors space-y-3 sm:space-y-0">
+                            <div className="flex items-center gap-3 min-w-0 flex-1">
+                              <div className={`p-2 rounded-lg ${styles.icon} flex-shrink-0`}>
                                 {getAccountIcon(account.category, account.type)}
                               </div>
-                              <div>
-                                <p className="font-semibold text-slate-900">{account.name}</p>
+                              <div className="min-w-0 flex-1">
+                                <p className="font-semibold text-slate-900 truncate">{account.name}</p>
                                 <p className="text-sm text-slate-600">
                                   {account.type === 'PERSON' ? 
                                     (account.balance > 0 ? 'Owes you' : account.balance < 0 ? 'You owe' : 'Even') :
@@ -825,8 +826,8 @@ function App() {
                                 </p>
                               </div>
                             </div>
-                            <div className="flex items-center gap-4">
-                              <div className="text-right">
+                            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
+                              <div className="text-left sm:text-right">
                                 <p className={`text-lg font-bold ${
                                   account.type === 'PERSON' ? 
                                     (account.balance > 0 ? 'text-emerald-600' : account.balance < 0 ? 'text-red-600' : 'text-slate-900') :
@@ -838,17 +839,17 @@ function App() {
                                   }
                                 </p>
                               </div>
-                              <div className="flex items-center gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
                                 {/* Write-off button for PERSON accounts with positive balance */}
                                 {account.type === 'PERSON' && account.balance > 0 && (
                                   <Button
                                     size="sm"
                                     variant="outline"
                                     onClick={() => writeOffDebt(account.id)}
-                                    className="flex items-center gap-1 border-orange-200 text-orange-700 hover:bg-orange-50 hover:border-orange-300"
+                                    className="flex items-center gap-1 border-orange-200 text-orange-700 hover:bg-orange-50 hover:border-orange-300 text-xs sm:text-sm"
                                   >
                                     <FileX size={14} />
-                                    Write-Off
+                                    <span className="hidden sm:inline">Write-Off</span>
                                   </Button>
                                 )}
                                 
@@ -859,10 +860,10 @@ function App() {
                                     setPrimaryAccountId(account.id)
                                     setIsTransactionModalOpen(true)
                                   }}
-                                  className={`flex items-center gap-1 ${styles.button} text-white`}
+                                  className={`flex items-center gap-1 ${styles.button} text-white text-xs sm:text-sm`}
                                 >
                                   <Plus size={14} />
-                                  {account.type === 'PERSON' ? 'IOU' : 'Transaction'}
+                                  <span className="hidden sm:inline">{account.type === 'PERSON' ? 'IOU' : 'Transaction'}</span>
                                 </Button>
                                 
                                 {/* Delete button */}
@@ -870,7 +871,7 @@ function App() {
                                   size="sm"
                                   variant="outline"
                                   onClick={() => deleteAccount(account.id)}
-                                  className="flex items-center gap-1 border-red-200 text-red-700 hover:bg-red-50 hover:border-red-300"
+                                  className="flex items-center gap-1 border-red-200 text-red-700 hover:bg-red-50 hover:border-red-300 text-xs sm:text-sm"
                                 >
                                   <Trash size={14} />
                                 </Button>
@@ -888,21 +889,21 @@ function App() {
 
           {/* Transaction History Tab */}
           <TabsContent value="history" className="space-y-6">
-            <div className="flex flex-col lg:flex-row gap-6">
+            <div className="flex flex-col xl:flex-row gap-6">
               {/* Filters Panel */}
-              <Card className="lg:w-80 bg-white shadow-lg border-0">
-                <CardHeader>
-                  <CardTitle className="flex items-center justify-between text-slate-900">
+              <Card className="xl:w-80 bg-white shadow-lg border-0">
+                <CardHeader className="pb-4">
+                  <CardTitle className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-slate-900">
                     <div className="flex items-center gap-2">
                       <FunnelSimple size={20} />
-                      Filters
+                      <span className="text-lg">Filters</span>
                     </div>
                     {hasActiveFilters && (
                       <Button
                         size="sm"
                         variant="outline"
                         onClick={clearAllFilters}
-                        className="flex items-center gap-1 text-xs border-slate-200 text-slate-600 hover:bg-slate-50"
+                        className="flex items-center gap-1 text-xs border-slate-200 text-slate-600 hover:bg-slate-50 self-start sm:self-auto"
                       >
                         <X size={12} />
                         Clear All
@@ -938,13 +939,45 @@ function App() {
                         <SelectTrigger className="bg-white border-slate-200 mt-1">
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent className="bg-white">
+                        <SelectContent className="bg-white max-h-60">
                           <SelectItem value="all">All Accounts</SelectItem>
-                          {(accounts || []).map(account => (
-                            <SelectItem key={account.id} value={account.id}>
-                              {account.name}
-                            </SelectItem>
-                          ))}
+                          {/* Group accounts by type for better organization */}
+                          {(accounts || []).filter(acc => acc.type === 'ASSET').length > 0 && (
+                            <>
+                              <SelectItem value="assets-separator" disabled className="font-semibold text-emerald-700">
+                                — ASSET ACCOUNTS —
+                              </SelectItem>
+                              {(accounts || []).filter(acc => acc.type === 'ASSET').map(account => (
+                                <SelectItem key={account.id} value={account.id}>
+                                  {account.name} (${account.balance.toLocaleString()})
+                                </SelectItem>
+                              ))}
+                            </>
+                          )}
+                          {(accounts || []).filter(acc => acc.type === 'LIABILITY').length > 0 && (
+                            <>
+                              <SelectItem value="liability-separator" disabled className="font-semibold text-red-700">
+                                — LIABILITY ACCOUNTS —
+                              </SelectItem>
+                              {(accounts || []).filter(acc => acc.type === 'LIABILITY').map(account => (
+                                <SelectItem key={account.id} value={account.id}>
+                                  {account.name} (${account.balance.toLocaleString()})
+                                </SelectItem>
+                              ))}
+                            </>
+                          )}
+                          {(accounts || []).filter(acc => acc.type === 'PERSON').length > 0 && (
+                            <>
+                              <SelectItem value="person-separator" disabled className="font-semibold text-blue-700">
+                                — PERSON ACCOUNTS —
+                              </SelectItem>
+                              {(accounts || []).filter(acc => acc.type === 'PERSON').map(account => (
+                                <SelectItem key={account.id} value={account.id}>
+                                  {account.name} (${account.balance.toLocaleString()})
+                                </SelectItem>
+                              ))}
+                            </>
+                          )}
                         </SelectContent>
                       </Select>
                     </div>
@@ -956,13 +989,45 @@ function App() {
                           <SelectTrigger className="bg-white border-slate-200 mt-1">
                             <SelectValue placeholder="Select first account" />
                           </SelectTrigger>
-                          <SelectContent className="bg-white">
+                          <SelectContent className="bg-white max-h-60">
                             <SelectItem value="all">Select account...</SelectItem>
-                            {(accounts || []).map(account => (
-                              <SelectItem key={account.id} value={account.id}>
-                                {account.name} ({account.type})
-                              </SelectItem>
-                            ))}
+                            {/* Group accounts by type for better organization */}
+                            {(accounts || []).filter(acc => acc.type === 'ASSET').length > 0 && (
+                              <>
+                                <SelectItem value="assets-separator" disabled className="font-semibold text-emerald-700">
+                                  — ASSET ACCOUNTS —
+                                </SelectItem>
+                                {(accounts || []).filter(acc => acc.type === 'ASSET').map(account => (
+                                  <SelectItem key={account.id} value={account.id}>
+                                    {account.name} (${account.balance.toLocaleString()})
+                                  </SelectItem>
+                                ))}
+                              </>
+                            )}
+                            {(accounts || []).filter(acc => acc.type === 'LIABILITY').length > 0 && (
+                              <>
+                                <SelectItem value="liability-separator" disabled className="font-semibold text-red-700">
+                                  — LIABILITY ACCOUNTS —
+                                </SelectItem>
+                                {(accounts || []).filter(acc => acc.type === 'LIABILITY').map(account => (
+                                  <SelectItem key={account.id} value={account.id}>
+                                    {account.name} (${account.balance.toLocaleString()})
+                                  </SelectItem>
+                                ))}
+                              </>
+                            )}
+                            {(accounts || []).filter(acc => acc.type === 'PERSON').length > 0 && (
+                              <>
+                                <SelectItem value="person-separator" disabled className="font-semibold text-blue-700">
+                                  — PERSON ACCOUNTS —
+                                </SelectItem>
+                                {(accounts || []).filter(acc => acc.type === 'PERSON').map(account => (
+                                  <SelectItem key={account.id} value={account.id}>
+                                    {account.name} (${account.balance.toLocaleString()})
+                                  </SelectItem>
+                                ))}
+                              </>
+                            )}
                           </SelectContent>
                         </Select>
                       </div>
@@ -973,13 +1038,45 @@ function App() {
                           <SelectTrigger className="bg-white border-slate-200 mt-1">
                             <SelectValue placeholder="Select second account" />
                           </SelectTrigger>
-                          <SelectContent className="bg-white">
+                          <SelectContent className="bg-white max-h-60">
                             <SelectItem value="all">Select account...</SelectItem>
-                            {(accounts || []).filter(acc => acc.id !== filterAccount).map(account => (
-                              <SelectItem key={account.id} value={account.id}>
-                                {account.name} ({account.type})
-                              </SelectItem>
-                            ))}
+                            {/* Group available accounts by type (excluding first account) */}
+                            {(accounts || []).filter(acc => acc.id !== filterAccount && acc.type === 'ASSET').length > 0 && (
+                              <>
+                                <SelectItem value="assets-separator" disabled className="font-semibold text-emerald-700">
+                                  — ASSET ACCOUNTS —
+                                </SelectItem>
+                                {(accounts || []).filter(acc => acc.id !== filterAccount && acc.type === 'ASSET').map(account => (
+                                  <SelectItem key={account.id} value={account.id}>
+                                    {account.name} (${account.balance.toLocaleString()})
+                                  </SelectItem>
+                                ))}
+                              </>
+                            )}
+                            {(accounts || []).filter(acc => acc.id !== filterAccount && acc.type === 'LIABILITY').length > 0 && (
+                              <>
+                                <SelectItem value="liability-separator" disabled className="font-semibold text-red-700">
+                                  — LIABILITY ACCOUNTS —
+                                </SelectItem>
+                                {(accounts || []).filter(acc => acc.id !== filterAccount && acc.type === 'LIABILITY').map(account => (
+                                  <SelectItem key={account.id} value={account.id}>
+                                    {account.name} (${account.balance.toLocaleString()})
+                                  </SelectItem>
+                                ))}
+                              </>
+                            )}
+                            {(accounts || []).filter(acc => acc.id !== filterAccount && acc.type === 'PERSON').length > 0 && (
+                              <>
+                                <SelectItem value="person-separator" disabled className="font-semibold text-blue-700">
+                                  — PERSON ACCOUNTS —
+                                </SelectItem>
+                                {(accounts || []).filter(acc => acc.id !== filterAccount && acc.type === 'PERSON').map(account => (
+                                  <SelectItem key={account.id} value={account.id}>
+                                    {account.name} (${account.balance.toLocaleString()})
+                                  </SelectItem>
+                                ))}
+                              </>
+                            )}
                           </SelectContent>
                         </Select>
                       </div>
@@ -988,7 +1085,11 @@ function App() {
                         <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
                           <p className="text-sm text-blue-700">
                             <strong>Showing transactions between:</strong><br />
-                            {getAccountName(filterAccount)} ↔ {getAccountName(filterAccountSecondary)}
+                            <span className="flex items-center gap-2 mt-1">
+                              {getAccountName(filterAccount)} 
+                              <ArrowsHorizontal size={14} className="text-blue-500" />
+                              {getAccountName(filterAccountSecondary)}
+                            </span>
                           </p>
                         </div>
                       )}
@@ -1015,20 +1116,20 @@ function App() {
                   {/* Date Range Filter */}
                   <div>
                     <Label className="text-sm font-medium text-slate-700">Date Range</Label>
-                    <div className="space-y-2 mt-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-1">
                       <Input
                         type="date"
                         placeholder="From date"
                         value={filterDateFrom}
                         onChange={(e) => setFilterDateFrom(e.target.value)}
-                        className="bg-white border-slate-200"
+                        className="bg-white border-slate-200 text-sm"
                       />
                       <Input
                         type="date"
                         placeholder="To date"
                         value={filterDateTo}
                         onChange={(e) => setFilterDateTo(e.target.value)}
-                        className="bg-white border-slate-200"
+                        className="bg-white border-slate-200 text-sm"
                       />
                     </div>
                   </div>
@@ -1036,7 +1137,7 @@ function App() {
                   {/* Amount Range Filter */}
                   <div>
                     <Label className="text-sm font-medium text-slate-700">Amount Range</Label>
-                    <div className="space-y-2 mt-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-1">
                       <Input
                         type="number"
                         min="0"
@@ -1044,7 +1145,7 @@ function App() {
                         placeholder="Min amount"
                         value={filterAmountMin}
                         onChange={(e) => setFilterAmountMin(e.target.value)}
-                        className="bg-white border-slate-200"
+                        className="bg-white border-slate-200 text-sm"
                       />
                       <Input
                         type="number"
@@ -1053,7 +1154,7 @@ function App() {
                         placeholder="Max amount"
                         value={filterAmountMax}
                         onChange={(e) => setFilterAmountMax(e.target.value)}
-                        className="bg-white border-slate-200"
+                        className="bg-white border-slate-200 text-sm"
                       />
                     </div>
                   </div>
@@ -1062,34 +1163,34 @@ function App() {
                   {hasActiveFilters && (
                     <div className="pt-4 border-t border-slate-200">
                       <p className="text-sm text-slate-600 mb-2">Active Filters:</p>
-                      <div className="space-y-1">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
                         {filterMode === 'between' && (
-                          <Badge variant="secondary" className="text-xs">
+                          <Badge variant="secondary" className="text-xs justify-self-start">
                             Mode: Between Accounts
                           </Badge>
                         )}
                         {filterAccount !== 'all' && (
-                          <Badge variant="secondary" className="text-xs">
+                          <Badge variant="secondary" className="text-xs justify-self-start">
                             {filterMode === 'single' ? 'Account' : 'First'}: {getAccountName(filterAccount)}
                           </Badge>
                         )}
                         {filterAccountSecondary !== 'all' && filterMode === 'between' && (
-                          <Badge variant="secondary" className="text-xs">
+                          <Badge variant="secondary" className="text-xs justify-self-start">
                             Second: {getAccountName(filterAccountSecondary)}
                           </Badge>
                         )}
                         {filterType !== 'all' && (
-                          <Badge variant="secondary" className="text-xs">
+                          <Badge variant="secondary" className="text-xs justify-self-start">
                             Type: {filterType}
                           </Badge>
                         )}
                         {(filterDateFrom || filterDateTo) && (
-                          <Badge variant="secondary" className="text-xs">
+                          <Badge variant="secondary" className="text-xs justify-self-start">
                             Date: {filterDateFrom || '...'} to {filterDateTo || '...'}
                           </Badge>
                         )}
                         {(filterAmountMin || filterAmountMax) && (
-                          <Badge variant="secondary" className="text-xs">
+                          <Badge variant="secondary" className="text-xs justify-self-start">
                             Amount: ${filterAmountMin || '0'} - ${filterAmountMax || '∞'}
                           </Badge>
                         )}
@@ -1101,7 +1202,7 @@ function App() {
 
               {/* Transaction List */}
               <div className="flex-1">
-                <div className="flex justify-between items-center mb-6">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
                   <div>
                     <h2 className="text-2xl font-bold text-slate-900">Transaction History</h2>
                     <p className="text-sm text-slate-600 mt-1">
@@ -1137,26 +1238,26 @@ function App() {
                             .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
                             .map((transaction) => {
                               return (
-                                <div key={transaction.id} className="flex items-center justify-between p-6 border-b last:border-b-0 hover:bg-slate-50 transition-colors">
-                                  <div className="flex items-center gap-4">
-                                    <div className={`p-3 rounded-full ${
+                                <div key={transaction.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 sm:p-6 border-b last:border-b-0 hover:bg-slate-50 transition-colors space-y-3 sm:space-y-0">
+                                  <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0 flex-1">
+                                    <div className={`p-2 sm:p-3 rounded-full flex-shrink-0 ${
                                       transaction.type === 'INCOME' ? 'bg-emerald-100' : 
                                       transaction.type === 'EXPENSE' ? 'bg-red-100' : 
                                       transaction.type === 'DEBT' ? 'bg-purple-100' : 'bg-blue-100'
                                     }`}>
                                       {transaction.type === 'INCOME' ? 
-                                        <ArrowUpRight className="h-5 w-5 text-emerald-600" /> :
+                                        <ArrowUpRight className="h-4 w-4 sm:h-5 sm:w-5 text-emerald-600" /> :
                                         transaction.type === 'EXPENSE' ?
-                                        <ArrowDownRight className="h-5 w-5 text-red-600" /> :
+                                        <ArrowDownRight className="h-4 w-4 sm:h-5 sm:w-5 text-red-600" /> :
                                         transaction.type === 'DEBT' ?
-                                        <User className="h-5 w-5 text-purple-600" /> :
-                                        <ArrowsLeftRight className="h-5 w-5 text-blue-600" />
+                                        <User className="h-4 w-4 sm:h-5 sm:w-5 text-purple-600" /> :
+                                        <ArrowsLeftRight className="h-4 w-4 sm:h-5 sm:w-5 text-blue-600" />
                                       }
                                     </div>
-                                    <div className="space-y-1">
-                                      <div className="flex items-center gap-3">
-                                        <p className="font-semibold text-slate-900">{transaction.description}</p>
-                                        <Badge variant="outline" className="text-xs">
+                                    <div className="space-y-1 min-w-0 flex-1">
+                                      <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+                                        <p className="font-semibold text-slate-900 truncate">{transaction.description}</p>
+                                        <Badge variant="outline" className="text-xs self-start sm:self-auto flex-shrink-0">
                                           {transaction.type === 'DEBT' ? 
                                             (transaction.debtDirection === 'THEY_BORROWED' ? 'THEY BORROWED' : 'I BORROWED') :
                                             transaction.type
@@ -1189,8 +1290,8 @@ function App() {
                                       )}
                                     </div>
                                   </div>
-                                  <div className="text-right space-y-1">
-                                    <p className={`text-xl font-bold ${
+                                  <div className="text-left sm:text-right space-y-1 flex-shrink-0">
+                                    <p className={`text-lg sm:text-xl font-bold ${
                                       transaction.type === 'INCOME' ? 'text-emerald-600' : 
                                       transaction.type === 'EXPENSE' ? 'text-red-600' : 
                                       transaction.type === 'DEBT' ? 'text-purple-600' : 'text-blue-600'
@@ -1202,7 +1303,9 @@ function App() {
                                     </p>
                                     <div className="flex items-center gap-2 text-sm text-slate-500">
                                       <CalendarBlank size={14} />
-                                      {new Date(transaction.timestamp).toLocaleDateString()} {new Date(transaction.timestamp).toLocaleTimeString()}
+                                      <span className="truncate">
+                                        {new Date(transaction.timestamp).toLocaleDateString()} {new Date(transaction.timestamp).toLocaleTimeString()}
+                                      </span>
                                     </div>
                                   </div>
                                 </div>
@@ -1527,9 +1630,9 @@ function App() {
         {/* Floating Action Button for Quick Transaction Entry */}
         <Button
           onClick={() => setIsTransactionModalOpen(true)}
-          className="fixed bottom-6 right-6 h-14 w-14 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-lg hover:shadow-xl transition-all z-50"
+          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 h-12 w-12 sm:h-14 sm:w-14 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-lg hover:shadow-xl transition-all z-50"
         >
-          <Plus size={24} />
+          <Plus size={20} className="sm:w-6 sm:h-6" />
         </Button>
       </div>
     </div>
